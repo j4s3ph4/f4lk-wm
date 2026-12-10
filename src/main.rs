@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use f4lk_wm::{Layout, NAME, Rect, VERSION, arrange};
 
 fn main() {
