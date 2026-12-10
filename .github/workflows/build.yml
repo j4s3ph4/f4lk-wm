@@ -28,6 +28,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Linux development libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libegl1-mesa-dev libgbm-dev libudev-dev pkg-config
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -42,5 +48,9 @@ jobs:
       - name: Tests
         run: cargo test --all-targets
 
-      - name: Check Smithay foundation (Linux only)\n        if: runner.os == 'Linux'\n        run: cargo check --features wayland-compositor\n\n      - name: Release build
+      - name: Check Smithay nested backend
+        if: runner.os == 'Linux'
+        run: cargo check --features nested-compositor
+
+      - name: Release build
         run: cargo build --release

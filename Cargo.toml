@@ -17,6 +17,7 @@ path = "src/main.rs"
 [features]
 default = []
 wayland-compositor = ["dep:smithay"]
+nested-compositor = ["wayland-compositor", "smithay/backend_winit"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 smithay = { version = "0.7", default-features = false, features = ["wayland_frontend", "desktop"], optional = true }
