@@ -52,5 +52,9 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo check --features nested-compositor
 
+      - name: Check standalone Wayland backend
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml
+
       - name: Release build
         run: cargo build --release
