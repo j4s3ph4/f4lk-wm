@@ -2,7 +2,7 @@ name: Cross-platform Build
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "rebuild/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
