@@ -31,7 +31,7 @@ Implemented:
 - Automated Rust tests
 
 Planned:
-- Linux Wayland compositor using Smithay
+- Smithay 0.7 Wayland frontend dependency (foundation; compositor implementation pending)
 - Window lifecycle and focus management
 - Workspaces and keyboard shortcuts
 - Configuration and theming
