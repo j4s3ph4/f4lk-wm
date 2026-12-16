@@ -1,0 +1,61 @@
+# f4lk-wm backend crate
+
+This crate is the Linux-only Smithay integration boundary for f4lk-wm. It is intentionally separate from the platform-neutral policy engine in the repository root.
+
+## Current implementation status
+
+**Scaffold only — not a functioning compositor.**
+
+The current executable creates a Smithay calloop event loop and Wayland display object, then exits. It does not:
+
+- create or publish a Wayland listening socket;
+- implement compositor globals or xdg-shell;
+- create outputs or render/present client buffers;
+- create seats or process keyboard, pointer, or touch input;
+- map native Wayland surfaces into the shared `WindowManager`;
+- launch XWayland or implement the XWM lifecycle;
+- start a desktop session or replace an existing window manager.
+
+A successful compile only validates the scaffold and dependency configuration. It does not establish runtime desktop compatibility.
+
+## Build checks
+
+From the repository root:
+
+```sh
+cargo check --manifest-path backend/Cargo.toml
+cargo check --manifest-path backend/Cargo.toml --features xwayland
+cargo check --manifest-path backend/Cargo.toml --features nested-winit
+cargo check --manifest-path backend/Cargo.toml --features nested-x11
+```
+
+Feature flags are opt-in:
+
+- `xwayland`: enables Smithay's XWayland support.
+- `nested-winit`: enables the Winit nested development backend.
+- `nested-x11`: enables the nested X11 backend and XWayland feature.
+
+The nested X11 backend is not a standalone X11 window manager. A standalone X11 session would require a separate adapter and session path.
+
+## Implementation order
+
+1. Create a valid Wayland listening socket under a verified user-owned runtime directory with restrictive permissions.
+2. Register the core compositor globals and implement xdg-shell role/configure/destroy lifecycles.
+3. Implement seat capabilities and keyboard/pointer focus transitions.
+4. Add output discovery, rendering, buffer import, and presentation.
+5. Adapt Smithay surface lifecycle events into the shared core window/workspace model.
+6. Add XWayland process startup, socket handling, and XWM callbacks.
+7. Add integration tests with nested backends and real GTK 3/4 clients.
+8. Add DRM/udev session support, packaging, and release validation only after the nested path is stable.
+
+## Security constraints
+
+- Run as the logged-in unprivileged user; never root or setuid.
+- Validate runtime directory ownership and permissions before creating sockets.
+- Do not expose control or diagnostic endpoints over TCP.
+- Treat client metadata and protocol payloads as untrusted.
+- Bound client-controlled sizes and resource use.
+- Keep logs free of titles, paths, clipboard contents, keystrokes, credentials, and client buffers.
+- Keep capture, remote control, and input monitoring disabled unless explicitly requested and visibly indicated.
+
+See the root [OPSEC baseline](../docs/OPSEC.md) and [security policy](../SECURITY.md).
