@@ -40,15 +40,30 @@ vendor/niri/target/release/niri
 
 This is the upstream Niri executable built from the pinned source. It is not yet a fully integrated f4lk-wm-branded session.
 
-## 3. Apply the Grayman layout fragment
+## 3. Install the Grayman profile safely
 
-The file `config/niri/grayman-layout.kdl` contains a small Niri v26.04 layout/decorations fragment. Back up your existing configuration before merging its `layout`, `prefer-no-csd`, and `hotkey-overlay` settings into:
+After building Niri, install the profile with:
 
-```text
-~/.config/niri/config.kdl
+```sh
+sh scripts/install-grayman-config.sh
 ```
 
-Do not overwrite a working configuration blindly. Review the Niri configuration documentation for the exact options supported by the pinned release.
+The installer:
+- Copies the profile to `~/.config/niri/f4lk-wm/grayman-layout.kdl`.
+- Adds a Niri 26.04 `include` line to your main config, preserving existing settings.
+- Refuses to overwrite a conflicting profile or follow a symlinked main config.
+- Creates a one-time backup at `config.kdl.f4lk-backup` before replacing the main config.
+- Runs `niri validate` when Niri is installed and leaves the existing main config untouched if validation fails.
+
+If Niri is not in PATH yet, the installer tells you how to validate after building. The Grayman fragment uses Niri's supported top-level include mechanism; see the [upstream include documentation](https://github.com/niri-wm/niri/wiki/Configuration%3A-Include).
+
+To roll back the configuration, restore the backup:
+
+```sh
+cp -p ~/.config/niri/config.kdl.f4lk-backup ~/.config/niri/config.kdl
+```
+
+Do not overwrite a working configuration blindly.
 
 ## 4. Keep XFCE as the recovery desktop
 
