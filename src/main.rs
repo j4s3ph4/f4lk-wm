@@ -3,7 +3,7 @@
 use f4lk_wm::{Layout, NAME, Rect, VERSION, arrange};
 use std::error::Error;
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     let args: Vec<String> = std::env::args().collect();
 
     if args.iter().any(|arg| arg == "--version" || arg == "-V") {
