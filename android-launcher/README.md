@@ -12,7 +12,9 @@ A native Kotlin Android home-screen launcher companion to f4lk-wm. Version 0.2 a
 - Long-press a favorite shortcut to remove it.
 - Persists favorites locally in app-private preferences.
 - Refreshes the installed-app list when the launcher resumes.
-- Back clears an active search instead of closing the home screen.
+- Back clears an active search using AndroidX's modern back dispatcher; with no active search, Android handles normal Home/Back navigation.
+- Shows up to eight recently launched apps in a horizontal Recent section; tapping reopens an app and long-pressing removes it from the local list.
+- Recent app history is stored locally in app-private preferences; it is not a system-wide task/Recents API.
 - Handles system window insets on modern Android versions.
 - Choose a wallpaper from the device's image picker; the selected image URI is stored locally with persistable read access.
 - Long-press the WALLPAPER control to clear the custom image and return to the solid theme background.
