@@ -165,7 +165,8 @@ Feature checks are compile-time checks only. X11 runtime compatibility additiona
 - [x] Security/OPSEC baseline and opt-in diagnostic foundation.
 - [x] Smithay backend crate, private Wayland socket setup, `wl_compositor`, and initial xdg-shell configure handling.
 - [x] GTK 3/4 compatibility target and test plan.
-- [x] Validate runtime directory ownership/permissions and apply a private socket umask.\n- [ ] Complete xdg-shell configure/ack, popup placement, and surface lifecycle.
+- [x] Validate runtime directory ownership/permissions and apply a private socket umask.
+- [ ] Complete xdg-shell configure/ack, popup placement, and surface lifecycle.
 - [ ] Seat/input handling and focus transitions.
 - [ ] Output discovery, rendering, buffer import, and presentation.
 - [ ] Map native Wayland surfaces to shared core windows.
