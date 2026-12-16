@@ -32,7 +32,7 @@ Implemented in the repository:
 - Build script that checks the pinned upstream revision.
 - User-level Grayman configuration installer with validation and backup/rollback support.
 - Native Kotlin Android launcher with HOME intent registration, app search, favorites, and a Grayman interface.
-- Android debug APK build job in GitHub Actions.
+- Android debug and unsigned release APK build job in GitHub Actions.
 - Security policy and documented OPSEC baseline.
 
 Not yet complete or runtime-verified:
@@ -123,7 +123,7 @@ cd android-launcher
 gradle --no-daemon assembleDebug
 ```
 
-The debug APK is created at `android-launcher/app/build/outputs/apk/debug/app-debug.apk`. Install it with `adb install -r app/build/outputs/apk/debug/app-debug.apk`, then select **f4lk launcher** under Android Settings → Apps → Default apps → Home app (menu labels vary by device). See [Android launcher documentation](android-launcher/README.md).
+The debug APK is created at `android-launcher/app/build/outputs/apk/debug/app-debug.apk`; the unsigned release variant is at `android-launcher/app/build/outputs/apk/release/app-release-unsigned.apk`. Download the `f4lk-launcher-apks` artifact from a successful GitHub Actions run. The debug APK is suitable for testing with `adb install -r app-debug.apk`. The unsigned release APK cannot be installed until it is signed with a trusted release key. See [Android launcher documentation](android-launcher/README.md).
 
 The backend commands compile an experimental scaffold; they do not produce a usable desktop compositor. Core checks do not validate a complete Niri session. The Android build does not replace physical-device testing.
 
@@ -143,7 +143,7 @@ The installer is designed to preserve existing Niri settings, validate the resul
 
 The standalone Android app lives in [android-launcher/](android-launcher/). It registers as a HOME activity, lists launchable apps, filters the list as you type, and lets you long-press apps to manage a locally stored Favorites row. Its manifest does not request Internet access, accessibility access, device-admin privileges, or background services. Android package visibility is limited to launcher activities.
 
-This is an early alpha. The Android build pipeline produces a debug artifact for testing; there is no signed production APK or release yet. Keep the device's existing launcher installed as a fallback.
+This is an early alpha. The Android build pipeline is configured to produce a debug-signed testing APK and an unsigned release variant. Neither is a signed production release. The unsigned release APK must be signed with a securely managed release key before distribution. Keep the device's existing launcher installed as a fallback.
 
 ## Security and privacy
 
