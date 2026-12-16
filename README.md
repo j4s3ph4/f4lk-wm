@@ -7,7 +7,7 @@ f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg)](https://github.com/j4s3ph4/f4lk-wm/actions)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-> **Status: early development.** The portable Rust layout core is implemented. Niri v26.04 is pinned as a Git submodule, and the repository includes a Grayman configuration fragment, a user-level installer, and CI build/validation jobs. An initial native Android HOME launcher is included as a separate Kotlin app. Neither a complete f4lk-wm desktop session nor the Android launcher has yet been validated on physical devices. Do not replace your existing desktop or Android home app until you have tested the relevant build.
+> **Status: early development.** The portable Rust layout core is implemented. Niri v26.04 is pinned as a Git submodule, and the repository includes a Grayman configuration fragment, a user-level installer, and CI build/validation jobs. An initial native Android HOME launcher is included as a separate Kotlin app. The Android debug APK has been reported as successfully installed on a physical device, and the pinned Niri build has also been reported successful. Default-home behavior, launcher interaction on additional devices, and a complete f4lk-wm desktop session still require further runtime validation. Keep your existing desktop and Android home app available as rollback options.
 
 ## Project goals
 
