@@ -97,3 +97,33 @@ jobs:
 
       - name: Release build
         run: cargo build --release
+
+  niri-upstream:
+    name: Pinned Niri upstream build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout f4lk-wm with pinned Niri submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Niri native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang libclang-dev pkg-config \
+            libwayland-dev libxkbcommon-dev libinput-dev libseat-dev \
+            libudev-dev libdrm-dev libgbm-dev libegl-dev \
+            libdisplay-info-dev libpango1.0-dev libcairo2-dev \
+            libpipewire-0.3-dev libsystemd-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify pinned Niri commit
+        run: |
+          test "$(git -C vendor/niri rev-parse HEAD)" = "8ed0da44d974c32c6877d2f4630c314da0717ecb"
+          git -C vendor/niri describe --tags --exact-match
+
+      - name: Build pinned Niri
+        run: cargo build --release --manifest-path vendor/niri/Cargo.toml
