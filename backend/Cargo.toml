@@ -1,20 +1,23 @@
 [package]
 name = "f4lk-wm-backend"
-version = "0.2.0"
+version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
 
 [features]
 default = []
-# Wayland compositor protocol support.
-wayland = ["dep:smithay"]
-# X11 client compatibility inside Wayland, using XWayland.
-xwayland = ["wayland", "smithay/xwayland"]
-# Nested development backends. These do not make this crate a standalone X11 WM.
-nested-winit = ["wayland", "smithay/backend_winit"]
+xwayland = ["smithay/xwayland"]
+nested-winit = ["smithay/backend_winit"]
 nested-x11 = ["xwayland", "smithay/backend_x11"]
 
 [dependencies]
-smithay = { version = "0.7", default-features = false, features = ["wayland_frontend", "desktop"], optional = true }
+smithay = { version = "0.7", default-features = false, features = ["wayland_frontend", "desktop"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
+[lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
