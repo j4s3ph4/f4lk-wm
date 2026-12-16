@@ -37,6 +37,7 @@ would require a separate x11rb-based adapter.
 - Master + Stack, Monocle, and Columns layouts
 - Window registration, removal, focus tracking, and workspace movement
 - Per-workspace layout and gap settings
+- Explicit Wayland/X11 client protocol identity in one shared window model
 - Floating-window exclusion from tiling calculations
 - Platform-neutral geometry and placement
 - Unit tests and cross-platform CI for Linux, Windows, and macOS
