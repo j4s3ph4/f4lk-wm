@@ -2,6 +2,7 @@
 name = "f4lk-wm-backend"
 version = "0.1.0"
 edition = "2024"
+description = "Experimental Smithay Wayland compositor backend scaffold for f4lk-wm"
 license = "GPL-3.0-only"
 
 [features]
