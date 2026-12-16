@@ -1,6 +1,6 @@
 # f4lk-wm Android Launcher
 
-A native Kotlin Android home-screen launcher companion to f4lk-wm. It uses a minimal Grayman graphite interface with a clock, searchable app list, and user-managed favorites.
+A native Kotlin Android home-screen launcher companion to f4lk-wm. Version 0.2 adds user-selectable wallpapers and persistent color themes while retaining the searchable app list and local favorites.
 
 ## Features
 
@@ -14,6 +14,10 @@ A native Kotlin Android home-screen launcher companion to f4lk-wm. It uses a min
 - Refreshes the installed-app list when the launcher resumes.
 - Back clears an active search instead of closing the home screen.
 - Handles system window insets on modern Android versions.
+- Choose a wallpaper from the device's image picker; the selected image URI is stored locally with persistable read access.
+- Long-press the WALLPAPER control to clear the custom image and return to the solid theme background.
+- Switch between Grayman, OLED, Frost, and Amber palettes; the selected theme survives launcher restarts.
+- Wallpaper decoding is downsampled to screen dimensions and rendered with reduced opacity to preserve text contrast.
 - No Internet permission, analytics, ads, accessibility service, background service, or device-admin capability.
 
 ## Architecture compatibility
@@ -55,12 +59,13 @@ The debug APK is signed with the temporary Android debug certificate and is for 
 
 ## Notes
 
+- Launcher version: 0.2.0-alpha.1.
 - Minimum Android version: 8.0 (API 26).
 - Compile SDK / target SDK: 35.
 - Uses AndroidX Core for window inset compatibility.
 - Android's package-visibility rules are handled with a launcher-intent query in the manifest.
 - The app does not request the ability to change system settings or replace the system status/navigation bars.
-- This is an early alpha. The debug APK has been reported as successfully installed on a physical Android device; default-home selection, app launching, favorites persistence, rotation, and device-specific layout still need explicit runtime checks. Test before setting it as the permanent default home app, and keep the manufacturer's launcher installed as a fallback.
+- This is an early alpha. The debug APK has been reported as successfully installed on a physical Android device; default-home selection, wallpaper picker and persisted URI access, theme persistence, app launching, favorites persistence, rotation, and device-specific layout still need explicit runtime checks. Test before setting it as the permanent default home app, and keep the manufacturer's launcher installed as a fallback.
 
 ## Branding and license
 
