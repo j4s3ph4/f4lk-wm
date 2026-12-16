@@ -3,7 +3,6 @@ package studio.f4lkn.falklauncher
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.pm.ResolveInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -16,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -40,7 +40,6 @@ class MainActivity : Activity() {
     private data class LauncherApp(
         val label: String,
         val packageName: String,
-        val activityName: String,
         val icon: Drawable
     )
 
@@ -126,7 +125,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(22), 0, dp(10))
         }, matchWrap())
 
-        val favoritesScroll = ScrollView(this).apply {
+        val favoritesScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isVerticalScrollBarEnabled = false
             layoutParams = LinearLayout.LayoutParams(
@@ -182,7 +181,6 @@ class MainActivity : Activity() {
                 LauncherApp(
                     label = info.loadLabel(packageManager)?.toString() ?: activityInfo.packageName,
                     packageName = activityInfo.packageName,
-                    activityName = activityInfo.name,
                     icon = info.loadIcon(packageManager)
                 )
             }
