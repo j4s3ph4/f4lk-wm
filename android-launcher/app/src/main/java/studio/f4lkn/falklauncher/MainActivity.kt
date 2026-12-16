@@ -104,7 +104,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(28), dp(22), dp(12))
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
 
         val brand = label("f4lk-wm  /  WIRED", 12f, accent, true)
@@ -129,7 +129,7 @@ class MainActivity : Activity() {
             hint = "Search applications"
             setSingleLine(true)
             textSize = 14f
-            setTextColor(foreground)
+            setTextColor(this@MainActivity.foreground)
             setHintTextColor(muted)
             setPadding(dp(14), dp(10), dp(14), dp(10))
             setBackgroundColor(surface)
