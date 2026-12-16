@@ -2,7 +2,7 @@
 name = "f4lk-wm"
 version = "0.2.0"
 edition = "2024"
-description = "Hybrid Rust window manager: Wayland compositor with X11 application compatibility"
+description = "Experimental Rust tiling core and Wayland compositor with planned XWayland compatibility"
 license = "GPL-3.0-only"
 repository = "https://github.com/j4s3ph4/f4lk-wm"
 
