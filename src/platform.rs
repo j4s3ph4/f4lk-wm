@@ -231,7 +231,7 @@ impl WindowManager {
                 self.windows
                     .get(window_id)
                     .filter(|window| !window.floating)
-                    .map(|window| usize::try_from(window.id.0).ok()?)
+                    .and_then(|window| usize::try_from(window.id.0).ok())
             })
             .collect();
         arrange(&tiled, area, workspace.layout, workspace.gap)
@@ -315,7 +315,9 @@ mod tests {
         );
         assert!(manager.remove_window(WindowId(2)));
         assert_eq!(
-            manager.workspace(WorkspaceId(1)).map(|workspace| workspace.focused),
+            manager
+                .workspace(WorkspaceId(1))
+                .map(|workspace| workspace.focused),
             Some(Some(WindowId(1)))
         );
         assert!(!manager.remove_window(WindowId(2)));

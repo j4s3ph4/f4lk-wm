@@ -9,7 +9,7 @@ use std::error::Error;
 ///
 /// Set `F4LK_LOG` to a tracing filter such as `debug` or
 /// `f4lk_wm=trace`. Invalid/missing filters fall back to `info`.
-pub fn init_debug_logging() -> Result<(), Box<dyn Error>> {
+pub fn init_debug_logging() -> Result<(), Box<dyn Error + Send + Sync>> {
     let filter = tracing_subscriber::EnvFilter::try_from_env("F4LK_LOG")
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"));
 

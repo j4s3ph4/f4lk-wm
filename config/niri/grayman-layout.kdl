@@ -1,0 +1,33 @@
+// Grayman visual profile for Niri v26.04.
+// Merge this layout block into ~/.config/niri/config.kdl.
+// This is intentionally a theme/layout fragment, not a complete standalone config.
+
+layout {
+    // Compact gaps reduce wasted space without forcing tiny windows.
+    gaps 8
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 2
+        active-color "#a8b2c2"
+        inactive-color "#343a44"
+    }
+
+    // Keep the desktop visually quiet; focus ring carries active state.
+    border {
+        off
+        width 1
+        active-color "#a8b2c2"
+        inactive-color "#343a44"
+        urgent-color "#b8757d"
+    }
+}
+
+// Prefer server-side decorations where supported.
+// Remove this setting if it causes issues with a specific client.
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
