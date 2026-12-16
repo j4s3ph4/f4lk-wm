@@ -10,11 +10,20 @@ pub struct WindowId(pub u64);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WorkspaceId(pub u32);
 
+/// Client protocol represented by a window in the shared layout engine.
+/// X11 clients are supplied by XWayland when running the hybrid compositor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClientProtocol {
+    Wayland,
+    X11,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ManagedWindow {
     pub id: WindowId,
     pub workspace: WorkspaceId,
     pub floating: bool,
+    pub protocol: ClientProtocol,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,8 +93,19 @@ impl WindowManager {
         true
     }
 
-    /// Registers a native window. IDs must be unique across all backends.
+    /// Registers a native Wayland window. IDs must be unique across backends.
     pub fn add_window(&mut self, id: WindowId, workspace: WorkspaceId) -> bool {
+        self.add_window_with_protocol(id, workspace, ClientProtocol::Wayland)
+    }
+
+    /// Registers a client from either supported Linux client protocol.
+    /// X11 clients enter through the compositor's XWayland integration.
+    pub fn add_window_with_protocol(
+        &mut self,
+        id: WindowId,
+        workspace: WorkspaceId,
+        protocol: ClientProtocol,
+    ) -> bool {
         if self.windows.contains_key(&id) || !self.workspaces.contains_key(&workspace) {
             return false;
         }
@@ -95,6 +115,7 @@ impl WindowManager {
                 id,
                 workspace,
                 floating: false,
+                protocol,
             },
         );
         if let Some(target) = self.workspaces.get_mut(&workspace) {
@@ -232,6 +253,26 @@ mod tests {
         width: 1200,
         height: 800,
     };
+
+    #[test]
+    fn wayland_and_x11_clients_share_one_workspace_and_layout_engine() {
+        let mut manager = WindowManager::new();
+        assert!(manager.add_window_with_protocol(
+            WindowId(101),
+            WorkspaceId(1),
+            ClientProtocol::Wayland,
+        ));
+        assert!(manager.add_window_with_protocol(
+            WindowId(202),
+            WorkspaceId(1),
+            ClientProtocol::X11,
+        ));
+        let workspace = manager.workspace(WorkspaceId(1));
+        assert_eq!(workspace.map(|item| item.windows.len()), Some(2));
+        assert_eq!(manager.window(WindowId(101)).map(|item| item.protocol), Some(ClientProtocol::Wayland));
+        assert_eq!(manager.window(WindowId(202)).map(|item| item.protocol), Some(ClientProtocol::X11));
+        assert_eq!(manager.arrange_workspace(WorkspaceId(1), AREA).len(), 2);
+    }
 
     #[test]
     fn new_manager_starts_with_workspace_one() {
