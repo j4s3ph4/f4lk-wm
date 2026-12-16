@@ -44,6 +44,27 @@ would require a separate x11rb-based adapter.
 - Unit tests and cross-platform CI for Linux, Windows, and macOS
 - Unsafe Rust forbidden in the core
 
+## GTK application compatibility
+
+GTK is supported as a client toolkit target, not embedded into the compositor.
+GTK 3/4 applications should use native Wayland through GDK when the required
+Wayland protocols are implemented, or XWayland for their X11 backend. The
+current backend is still a scaffold and does not yet provide the protocol
+surface needed for a working GTK desktop. See
+[docs/GTK-COMPATIBILITY.md](docs/GTK-COMPATIBILITY.md).
+
+## Debugging
+
+Diagnostics are opt-in and privacy-conscious. Build and run with:
+
+```sh
+cargo run --features debug-logging -- --debug
+F4LK_LOG=debug cargo run --features debug-logging -- --debug
+```
+
+The logger avoids client titles, paths, clipboard contents, keystrokes, and
+credentials. See [docs/DEBUGGING.md](docs/DEBUGGING.md).
+
 ## Grayman theme
 
 A low-noise graphite interface with muted steel accents, neutral typography,
