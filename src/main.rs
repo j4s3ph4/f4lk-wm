@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use f4lk_wm::{Layout, NAME, Rect, VERSION, arrange};
+use f4lk_wm::{arrange, Layout, Rect, NAME, VERSION};
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -23,7 +23,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("\x1b[90m│\x1b[0m Portable window-management core    \x1b[90m│\x1b[0m");
     println!("\x1b[90m└────────────────────────────────────┘\x1b[0m");
 
-    let screen = Rect { x: 0, y: 0, width: 1200, height: 800 };
+    let screen = Rect {
+        x: 0,
+        y: 0,
+        width: 1200,
+        height: 800,
+    };
     let demo_windows = [1, 2, 3];
     let placements = arrange(&demo_windows, screen, Layout::MasterStack, 8);
 
