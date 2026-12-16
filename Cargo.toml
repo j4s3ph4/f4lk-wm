@@ -2,7 +2,7 @@
 name = "f4lk-wm"
 version = "0.2.0"
 edition = "2024"
-description = "Experimental Rust tiling core and Wayland compositor with planned XWayland compatibility"
+description = "Niri-based Wayland desktop profile and portable Rust tiling core"
 license = "GPL-3.0-only"
 repository = "https://github.com/j4s3ph4/f4lk-wm"
 
