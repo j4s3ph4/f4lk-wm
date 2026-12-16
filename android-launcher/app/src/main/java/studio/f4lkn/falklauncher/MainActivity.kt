@@ -262,7 +262,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), dp(8), dp(10), dp(8))
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
             isClickable = true
             isFocusable = true
             contentDescription = "Launch ${app.label}. Long press to toggle favorite"
