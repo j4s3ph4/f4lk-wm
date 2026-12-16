@@ -2,7 +2,7 @@
 name = "f4lk-wm"
 version = "0.2.0"
 edition = "2024"
-description = "Cross-platform Rust tiling engine and modular Linux Wayland compositor"
+description = "Experimental Rust tiling core and Wayland compositor with planned XWayland compatibility"
 license = "GPL-3.0-only"
 repository = "https://github.com/j4s3ph4/f4lk-wm"
 
@@ -13,3 +13,26 @@ path = "src/lib.rs"
 [[bin]]
 name = "f4lk-wm"
 path = "src/main.rs"
+
+[features]
+default = []
+wayland-compositor = ["dep:smithay"]
+xwayland = ["wayland-compositor", "smithay/xwayland"]
+nested-compositor = ["wayland-compositor", "smithay/backend_winit"]
+nested-x11 = ["xwayland", "smithay/backend_x11"]
+debug-logging = ["dep:tracing", "dep:tracing-subscriber"]
+
+[dependencies]
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+smithay = { version = "0.7", default-features = false, features = ["wayland_frontend", "desktop"], optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

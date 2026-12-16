@@ -2,7 +2,7 @@ name: Cross-platform Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**", "rebuild/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -28,6 +28,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Linux development libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libegl1-mesa-dev libgbm-dev libdrm-dev libudev-dev pkg-config
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -41,6 +47,53 @@ jobs:
 
       - name: Tests
         run: cargo test --all-targets
+
+      - name: Check opt-in debug diagnostics
+        run: cargo check --features debug-logging
+
+      - name: Check Smithay Wayland feature
+        if: runner.os == 'Linux'
+        run: cargo check --features wayland-compositor
+
+      - name: Check XWayland compatibility feature
+        if: runner.os == 'Linux'
+        run: cargo check --features xwayland
+
+      - name: Check nested Smithay backend
+        if: runner.os == 'Linux'
+        run: cargo check --features nested-compositor
+
+      - name: Check nested X11 development backend
+        if: runner.os == 'Linux'
+        run: cargo check --features nested-x11
+
+      - name: Format standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo fmt --manifest-path backend/Cargo.toml -- --check
+
+      - name: Test standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo test --manifest-path backend/Cargo.toml
+
+      - name: Clippy standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo clippy --manifest-path backend/Cargo.toml --all-targets -- -D warnings
+
+      - name: Check standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml
+
+      - name: Check backend XWayland feature
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml --features xwayland
+
+      - name: Check backend nested Winit feature
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml --features nested-winit
+
+      - name: Check backend nested X11 feature
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml --features nested-x11
 
       - name: Release build
         run: cargo build --release
