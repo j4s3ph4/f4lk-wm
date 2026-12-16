@@ -96,8 +96,25 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml --features nested-x11
 
+      - name: Debug build
+        run: cargo build
+
+      - name: Debug build with opt-in diagnostics
+        run: cargo build --features debug-logging
+
       - name: Release build
         run: cargo build --release
+
+      - name: Release build with opt-in diagnostics
+        run: cargo build --release --features debug-logging
+
+      - name: Debug build standalone Wayland backend
+        if: runner.os == 'Linux'
+        run: cargo build --manifest-path backend/Cargo.toml
+
+      - name: Release build standalone Wayland backend
+        if: runner.os == 'Linux'
+        run: cargo build --manifest-path backend/Cargo.toml --release
 
   niri-upstream:
     name: Pinned Niri upstream build
