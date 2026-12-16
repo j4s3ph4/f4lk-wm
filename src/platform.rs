@@ -69,7 +69,7 @@ impl WindowManager {
         if self.workspaces.contains_key(&id) {
             return false;
         }
-        self.workspaces.insert(id, Workspace::new(id));
+        let _ = self.workspaces.insert(id, Workspace::new(id));
         true
     }
 
@@ -80,7 +80,7 @@ impl WindowManager {
         if !workspace.windows.is_empty() || self.workspaces.len() == 1 {
             return false;
         }
-        self.workspaces.remove(&id);
+        let _ = self.workspaces.remove(&id);
         true
     }
 
@@ -89,7 +89,7 @@ impl WindowManager {
         if self.windows.contains_key(&id) || !self.workspaces.contains_key(&workspace) {
             return false;
         }
-        self.windows.insert(
+        let _ = self.windows.insert(
             id,
             ManagedWindow {
                 id,
