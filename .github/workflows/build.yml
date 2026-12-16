@@ -40,6 +40,7 @@ jobs:
           components: rustfmt, clippy
 
       - name: Format check
+        if: runner.os == 'Linux'
         run: cargo fmt --all -- --check
 
       - name: Clippy
