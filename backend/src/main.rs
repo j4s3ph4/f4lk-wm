@@ -2,8 +2,7 @@
 
 use std::{
     error::Error,
-    fs,
-    io,
+    fs, io,
     os::unix::fs::MetadataExt,
     path::{Component, PathBuf},
     sync::Arc,
@@ -15,15 +14,17 @@ use smithay::{
     reexports::{
         calloop::EventLoop,
         wayland_server::{
+            Client, Display,
             backend::{ClientData, ClientId, DisconnectReason},
             protocol::{wl_seat, wl_surface::WlSurface},
-            Client, Display,
         },
     },
     utils::Serial,
     wayland::{
         compositor::{CompositorClientState, CompositorHandler, CompositorState},
-        shell::xdg::{PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState},
+        shell::xdg::{
+            PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
+        },
         socket::ListeningSocketSource,
     },
 };
@@ -34,12 +35,15 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "XDG_RUNTIME_DIR is not set"))?;
 
     if !runtime_dir.is_absolute()
-        || runtime_dir.components().any(|component| component == Component::ParentDir)
+        || runtime_dir
+            .components()
+            .any(|component| component == Component::ParentDir)
     {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "XDG_RUNTIME_DIR must be an absolute, normalized path",
-        ).into());
+        )
+        .into());
     }
 
     let metadata = fs::symlink_metadata(&runtime_dir)?;
@@ -47,7 +51,8 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "XDG_RUNTIME_DIR must be a real directory, not a symlink",
-        ).into());
+        )
+        .into());
     }
 
     let canonical_dir = fs::canonicalize(&runtime_dir)?;
@@ -55,7 +60,8 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "XDG_RUNTIME_DIR must not contain symlinked path components",
-        ).into());
+        )
+        .into());
     }
 
     let current_uid = rustix::process::geteuid().as_raw();
@@ -63,7 +69,8 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "XDG_RUNTIME_DIR is not owned by the effective user",
-        ).into());
+        )
+        .into());
     }
 
     let mode = metadata.mode() & 0o777;
@@ -71,14 +78,16 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "XDG_RUNTIME_DIR must have private 0700 permissions",
-        ).into());
+        )
+        .into());
     }
 
     if rustix::process::geteuid().is_root() {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "f4lk-wm must not run as root",
-        ).into());
+        )
+        .into());
     }
 
     Ok(runtime_dir)
@@ -180,15 +189,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     let socket = ListeningSocketSource::new_auto()?;
     let mut runtime = Runtime { display };
 
-    event_loop.handle().insert_source(socket, |stream, _, runtime| {
-        if let Err(error) = runtime
-            .display
-            .handle()
-            .insert_client(stream, Arc::new(ClientState::default()))
-        {
-            eprintln!("f4lk-wm: rejected Wayland client: {error}");
-        }
-    })?;
+    event_loop
+        .handle()
+        .insert_source(socket, |stream, _, runtime| {
+            if let Err(error) = runtime
+                .display
+                .handle()
+                .insert_client(stream, Arc::new(ClientState::default()))
+            {
+                eprintln!("f4lk-wm: rejected Wayland client: {error}");
+            }
+        })?;
 
     println!("f4lk-wm Wayland socket initialized.");
     println!("Protocols: wl_compositor and xdg_wm_base.");
