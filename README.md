@@ -1,6 +1,6 @@
 # f4lk-wm
 
-**A lightweight Rust desktop project built around the Niri Wayland compositor, with a native Android launcher companion.**
+**A lightweight Rust desktop project built around the Niri Wayland compositor, with a customizable native Android launcher companion.**
 
 f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor with a restrained Grayman graphite identity, privacy-conscious defaults, and a modular Rust core. Its visual direction draws inspiration from *Serial Experiments Lain*, terminal culture, and the Wired.
 
@@ -31,7 +31,7 @@ Implemented in the repository:
 - Niri v26.04 pinned as a Git submodule.
 - Build script that checks the pinned upstream revision.
 - User-level Grayman configuration installer with validation and backup/rollback support.
-- Native Kotlin Android launcher with HOME intent registration, app search, favorites, and a Grayman interface.
+- Native Kotlin Android launcher v0.2.0-alpha.1 with HOME intent registration, app search, local favorites, selectable wallpapers, and four persistent color themes.
 - Android debug and unsigned release APK build job in GitHub Actions.
 - Security policy and documented OPSEC baseline.
 
@@ -42,7 +42,7 @@ Not yet complete or runtime-verified:
 - GTK 3/4 application compatibility testing.
 - X11 application testing through XWayland.
 - Void Linux session packaging and login integration.
-- Android launcher installation, default-home behavior, and device-specific UI testing.
+- Android launcher wallpaper/theme interaction, default-home behavior, and device-specific UI testing.
 - Security review and repeatable performance benchmarks.
 
 The experimental Smithay backend is a scaffold, not a production compositor. Niri owns compositor responsibilities; f4lk-wm should extend and package it rather than create a competing compositor state machine.
