@@ -11,6 +11,7 @@ use std::{
 
 use smithay::{
     delegate_compositor, delegate_seat, delegate_xdg_shell,
+    input::{Seat, SeatHandler, SeatState},
     reexports::{
         calloop::EventLoop,
         wayland_server::{
@@ -19,7 +20,6 @@ use smithay::{
             protocol::{wl_seat, wl_surface::WlSurface},
         },
     },
-    input::{Seat, SeatHandler, SeatState},
     utils::Serial,
     wayland::{
         compositor::{CompositorClientState, CompositorHandler, CompositorState},
