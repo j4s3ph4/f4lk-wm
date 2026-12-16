@@ -2,6 +2,7 @@
 
 pub mod layout;
 pub mod platform;
+pub mod theme;
 
 pub use layout::{Layout, Placement, Rect, arrange};
 pub use platform::{
