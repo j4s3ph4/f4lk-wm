@@ -35,7 +35,7 @@ impl CompositorHandler for BackendState {
         &self,
         client: &'a Client,
     ) -> &'a CompositorClientState {
-        &client.get_data::<ClientState>().compositor_state
+        match client.get_data::<ClientState>() {\n            Some(client_state) => &client_state.compositor_state,\n            None => std::process::abort(),\n        }
     }
 
     fn commit(&mut self, _surface: &WlSurface) {
