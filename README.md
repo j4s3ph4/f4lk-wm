@@ -2,14 +2,14 @@
 
 **A lightweight, security-focused Rust desktop project built around the Niri Wayland compositor.**
 
-f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor with a restrained Grayman graphite identity, XWayland application compatibility, and privacy-conscious defaults inspired by *Serial Experiments Lain* and the Wired.
+f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor with a restrained Grayman graphite identity, X11 application compatibility through Niri's xwayland-satellite integration, and privacy-conscious defaults inspired by *Serial Experiments Lain* and the Wired.
 
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg)](https://github.com/j4s3ph4/f4lk-wm/actions)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
 > **Status: Niri migration foundation committed; integration and runtime validation in progress.**
 >
-> The repository now pins upstream Niri v26.04 as a Git submodule at `vendor/niri`. The submodule is fetched at an exact upstream commit and a build script verifies that pin. This does not yet make f4lk-wm a finished desktop: the Grayman configuration, downstream integration, Void session packaging, and runtime/security tests remain outstanding. Do not replace your working desktop session yet.
+> The repository pins upstream Niri v26.04 as a Git submodule at `vendor/niri`. A build script verifies the exact upstream commit; CI builds Niri and validates the Grayman KDL profile. A safe user-level installer preserves existing configuration and creates a rollback backup. A complete f4lk-wm desktop is not yet validated: Void session packaging, hardware/runtime tests, GTK/XWayland application checks, and security review remain outstanding. Do not replace your working desktop session yet.
 
 ## Project goals
 
@@ -55,7 +55,7 @@ Niri owns compositor responsibilities. f4lk-wm adds the downstream desktop ident
 | Local path | `vendor/niri` |
 | Integration | Git submodule |
 
-Fetch and build the pinned upstream source:
+Fetch and build the pinned upstream source (Void Linux dependencies are documented in [docs/VOID-LINUX.md](docs/VOID-LINUX.md)):
 
 ```sh
 git submodule update --init --recursive
@@ -63,11 +63,11 @@ git submodule status -- vendor/niri
 sh scripts/build-niri.sh
 ```
 
-The script checks the exact upstream commit before building Niri with Cargo. Follow the [upstream build instructions](https://github.com/niri-wm/niri/blob/v26.04/README.md) for native development libraries and runtime requirements. The build script has not yet been executed in this environment.
+The script checks the exact upstream commit before building Niri with Cargo. Follow the [upstream build instructions](https://github.com/niri-wm/niri/blob/v26.04/README.md) for native development libraries and runtime requirements. The CI workflow builds the pinned binary and checks its version.
 
 ## Grayman configuration
 
-A minimal Grayman layout fragment for Niri v26.04 is available at [`config/niri/grayman-layout.kdl`](config/niri/grayman-layout.kdl). Merge its layout and decoration settings into `~/.config/niri/config.kdl`; it is deliberately a fragment, not a complete standalone configuration. It uses compact gaps, muted graphite focus colors, and no startup daemons.
+A minimal Grayman layout fragment for Niri v26.04 is available at [`config/niri/grayman-layout.kdl`](config/niri/grayman-layout.kdl). Install it without overwriting your existing settings by running `sh scripts/install-grayman-config.sh`. The installer uses Niri's supported include mechanism, validates the resulting config when Niri is installed, and backs up your previous config before replacing it. It uses compact gaps, muted graphite focus colors, and no startup daemons.
 
 ## Security and privacy
 
@@ -119,14 +119,15 @@ Present:
 - Experimental Smithay backend scaffold.
 - Niri v26.04 pinned as a Git submodule.
 - Build script that verifies the pin and invokes the upstream Niri Cargo build.
-- Initial Grayman layout/decorations fragment for Niri v26.04.
+- Safe user-level Grayman profile installer with validation and rollback backup.
+- CI validation of the Grayman KDL profile against the pinned Niri binary.
 - Niri migration, licensing, and security plan.
 
 Outstanding:
-- Execute and verify the pinned Niri build on target distributions.
-- Apply Grayman theme/configuration defaults to Niri.
+- Complete CI verification of the pinned Niri build on supported runners.
+- Runtime validation on real Void Linux hardware and compositor session integration.
 - Decide which f4lk-wm core features should be ported rather than duplicating upstream behavior.
-- GTK 3/4 and XWayland runtime testing.
+- GTK 3/4 and XWayland (xwayland-satellite) runtime testing.
 - Void Linux session packaging, login entry, and rollback procedure.
 - Downstream security review and repeatable performance benchmarks.
 
