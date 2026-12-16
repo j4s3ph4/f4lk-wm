@@ -65,6 +65,10 @@ sh scripts/build-niri.sh
 
 The script checks the exact upstream commit before building Niri with Cargo. Follow the [upstream build instructions](https://github.com/niri-wm/niri/blob/v26.04/README.md) for native development libraries and runtime requirements. The build script has not yet been executed in this environment.
 
+## Grayman configuration
+
+A minimal Grayman layout fragment for Niri v26.04 is available at [`config/niri/grayman-layout.kdl`](config/niri/grayman-layout.kdl). Merge its layout and decoration settings into `~/.config/niri/config.kdl`; it is deliberately a fragment, not a complete standalone configuration. It uses compact gaps, muted graphite focus colors, and no startup daemons.
+
 ## Security and privacy
 
 The project aims to:
@@ -115,6 +119,7 @@ Present:
 - Experimental Smithay backend scaffold.
 - Niri v26.04 pinned as a Git submodule.
 - Build script that verifies the pin and invokes the upstream Niri Cargo build.
+- Initial Grayman layout/decorations fragment for Niri v26.04.
 - Niri migration, licensing, and security plan.
 
 Outstanding:
