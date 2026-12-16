@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use f4lk_wm::{arrange, Layout, Rect, NAME, VERSION};
+use f4lk_wm::{Layout, NAME, Rect, VERSION, arrange};
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
