@@ -20,6 +20,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.WindowCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
     private lateinit var appContainer: LinearLayout
     private lateinit var favoritesContainer: LinearLayout
     private lateinit var search: EditText
+    private lateinit var dateLabel: TextView
     private var apps: List<LauncherApp> = emptyList()
     private val favorites = linkedSetOf<String>()
 
@@ -45,17 +47,16 @@ class MainActivity : Activity() {
 
     private val clockTick = object : Runnable {
         override fun run() {
-            findViewById<TextView>(CLOCK_ID)?.text =
-                SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+            updateClockAndDate()
             handler.postDelayed(this, 30_000L)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.statusBarColor = background
         window.navigationBarColor = background
-        window.decorView.systemUiVisibility = 0
 
         getSharedPreferences("launcher", MODE_PRIVATE)
             .getStringSet("favorites", emptySet())
@@ -70,6 +71,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::appContainer.isInitialized) {
+            updateClockAndDate()
             loadApps()
             renderApps(search.text?.toString().orEmpty())
         }
@@ -78,6 +80,17 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         handler.removeCallbacks(clockTick)
         super.onDestroy()
+    }
+
+    private fun updateClockAndDate() {
+        findViewById<TextView>(CLOCK_ID)?.text =
+            SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+        if (::dateLabel.isInitialized) {
+            dateLabel.text = SimpleDateFormat(
+                "EEEE, dd MMMM",
+                Locale.getDefault()
+            ).format(Date()).uppercase(Locale.getDefault())
+        }
     }
 
     private fun buildInterface() {
@@ -93,18 +106,17 @@ class MainActivity : Activity() {
 
         val clock = label("--:--", 52f, foreground, false).apply {
             id = CLOCK_ID
+            contentDescription = "Current time"
             setPadding(0, dp(12), 0, 0)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         }
         root.addView(clock, matchWrap())
 
-        val date = label(
-            SimpleDateFormat("EEEE, dd MMMM", Locale.getDefault()).format(Date()).uppercase(Locale.getDefault()),
-            11f,
-            muted,
-            true
-        ).apply { setPadding(0, 0, 0, dp(22)) }
-        root.addView(date, matchWrap())
+        dateLabel = label("", 11f, muted, true).apply {
+            setPadding(0, 0, 0, dp(22))
+        }
+        root.addView(dateLabel, matchWrap())
+        updateClockAndDate()
 
         search = EditText(this).apply {
             hint = "Search applications"
@@ -115,6 +127,7 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(10), dp(14), dp(10))
             setBackgroundColor(surface)
             backgroundTintList = null
+            contentDescription = "Search installed applications"
         }
         root.addView(search, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
@@ -128,6 +141,7 @@ class MainActivity : Activity() {
         val favoritesScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             isVerticalScrollBarEnabled = false
+            contentDescription = "Favorite applications"
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(68)
             )
@@ -146,6 +160,7 @@ class MainActivity : Activity() {
 
         val listScroll = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
+            contentDescription = "Installed applications"
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
@@ -204,6 +219,7 @@ class MainActivity : Activity() {
                 setPadding(dp(12), dp(8), dp(12), dp(8))
                 setBackgroundColor(surface)
                 maxLines = 1
+                contentDescription = "Launch ${app.label}. Long press to remove from favorites"
                 setOnClickListener { launch(app) }
                 setOnLongClickListener {
                     toggleFavorite(app)
@@ -233,6 +249,7 @@ class MainActivity : Activity() {
             setBackgroundColor(background)
             isClickable = true
             isFocusable = true
+            contentDescription = "Launch ${app.label}. Long press to toggle favorite"
             setOnClickListener { launch(app) }
             setOnLongClickListener {
                 toggleFavorite(app)
@@ -242,6 +259,7 @@ class MainActivity : Activity() {
         val icon = ImageView(this).apply {
             setImageDrawable(app.icon)
             scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = null
         }
         row.addView(icon, LinearLayout.LayoutParams(dp(38), dp(38)))
         row.addView(label(app.label, 14f, foreground, false).apply {
