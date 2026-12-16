@@ -1,13 +1,13 @@
 # f4lk-wm
 
-**A lightweight Rust desktop project built around the Niri Wayland compositor.**
+**A lightweight Rust desktop project built around the Niri Wayland compositor, with a native Android launcher companion.**
 
 f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor with a restrained Grayman graphite identity, privacy-conscious defaults, and a modular Rust core. Its visual direction draws inspiration from *Serial Experiments Lain*, terminal culture, and the Wired.
 
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg)](https://github.com/j4s3ph4/f4lk-wm/actions)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-> **Status: early development.** The portable Rust layout core is implemented. Niri v26.04 is pinned as a Git submodule, and the repository includes a Grayman configuration fragment, a user-level installer, and CI build/validation jobs. A complete f4lk-wm desktop session has not yet been validated on real hardware. Do not replace your existing desktop session.
+> **Status: early development.** The portable Rust layout core is implemented. Niri v26.04 is pinned as a Git submodule, and the repository includes a Grayman configuration fragment, a user-level installer, and CI build/validation jobs. An initial native Android HOME launcher is included as a separate Kotlin app. Neither a complete f4lk-wm desktop session nor the Android launcher has yet been validated on physical devices. Do not replace your existing desktop or Android home app until you have tested the relevant build.
 
 ## Project goals
 
@@ -18,6 +18,7 @@ f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor
 - **GTK compatibility:** prioritize native GTK 3/4 Wayland operation and test XWayland fallback where necessary.
 - **Distinct interface:** use Grayman graphite surfaces, muted steel accents, restrained typography, and clear focus states.
 - **Portable Rust core:** keep reusable layout and geometry logic independent of platform-specific windowing libraries.
+- **Android companion:** provide a native Kotlin home-screen launcher with searchable apps and local favorites.
 
 ## Current implementation
 
@@ -30,7 +31,8 @@ Implemented in the repository:
 - Niri v26.04 pinned as a Git submodule.
 - Build script that checks the pinned upstream revision.
 - User-level Grayman configuration installer with validation and backup/rollback support.
-- Rust and Niri-related CI build/validation jobs.
+- Native Kotlin Android launcher with HOME intent registration, app search, favorites, and a Grayman interface.
+- Android debug APK build job in GitHub Actions.
 - Security policy and documented OPSEC baseline.
 
 Not yet complete or runtime-verified:
@@ -40,6 +42,7 @@ Not yet complete or runtime-verified:
 - GTK 3/4 application compatibility testing.
 - X11 application testing through XWayland.
 - Void Linux session packaging and login integration.
+- Android launcher installation, default-home behavior, and device-specific UI testing.
 - Security review and repeatable performance benchmarks.
 
 The experimental Smithay backend is a scaffold, not a production compositor. Niri owns compositor responsibilities; f4lk-wm should extend and package it rather than create a competing compositor state machine.
@@ -47,25 +50,21 @@ The experimental Smithay backend is a scaffold, not a production compositor. Nir
 ## Architecture
 
 ```text
-                    f4lk-wm desktop
+                    f4lk-wm project
                            |
              +-------------+-------------+
              |                           |
-       Grayman interface           Rust components
-       Niri configuration          Portable layout core
-       Void integration             Security profile
+        Linux desktop               Android companion
+        Niri compositor             Kotlin HOME launcher
+        Grayman profile             App search / favorites
              |                           |
              +-------------+-------------+
                            |
-                    Niri compositor
-                           |
-             +-------------+-------------+
-             |                           |
-       Native Wayland              XWayland bridge
-       GTK / Qt / apps             X11 applications
+                  Shared Grayman identity
+                  Privacy-first principles
 ```
 
-The portable Rust core is separate from operating-system-specific integration. Linux desktop functionality is based on Niri. Windows and macOS are targets for reusable Rust libraries and tests only; this project does not currently provide native window managers or compositors for those platforms.
+The portable Rust core is separate from operating-system-specific integration. Linux desktop functionality is based on Niri. The Android launcher is a separate native Kotlin application; it does not replace Android's system window manager or modify the operating system. Windows and macOS are targets for reusable Rust libraries and tests only; this project does not currently provide native window managers or compositors for those platforms.
 
 ## Platform scope
 
@@ -76,17 +75,19 @@ The portable Rust core is separate from operating-system-specific integration. L
 | Void Linux + XFCE | Build and nested/safe testing target; XFCE should remain available for rollback |
 | GTK 3 / GTK 4 | Native Wayland compatibility target; testing pending |
 | X11 applications | XWayland compatibility target; testing pending |
+| Android 8.0+ | Native Kotlin HOME launcher alpha; physical-device testing pending |
+| Android / Termux ARM64 | Rust core development and testing; does not replace Android's system window manager |
 | Windows x86-64 | Portable Rust core and tests only |
 | macOS ARM64 / x86-64 | Portable Rust core and tests only |
-| Android / Termux ARM64 | Core development and testing only; does not replace Android's system window manager |
 
-Compatibility depends on upstream Niri, system libraries, drivers, portals, and application behavior. A target is not considered supported until it has been tested.
+Compatibility depends on Niri, Android version and vendor behavior, system libraries, drivers, portals, and application behavior. A target is not considered production-supported until it has been tested.
 
 ## Requirements
 
 - Rust stable and Cargo
 - Git
 - For the Niri build: the native development libraries and tools listed in the [pinned upstream Niri documentation](https://github.com/niri-wm/niri/blob/v26.04/README.md)
+- For the Android launcher: JDK 17, Android SDK Platform 35, and Gradle 8.9
 
 ## Build and test
 
@@ -115,7 +116,16 @@ cargo build --manifest-path backend/Cargo.toml
 cargo build --manifest-path backend/Cargo.toml --release
 ```
 
-The backend commands compile an experimental scaffold; they do not produce a usable desktop compositor. Core checks do not validate a complete Niri session.
+Build the Android launcher:
+
+```sh
+cd android-launcher
+gradle --no-daemon assembleDebug
+```
+
+The debug APK is created at `android-launcher/app/build/outputs/apk/debug/app-debug.apk`. Install it with `adb install -r app/build/outputs/apk/debug/app-debug.apk`, then select **f4lk launcher** under Android Settings → Apps → Default apps → Home app (menu labels vary by device). See [Android launcher documentation](android-launcher/README.md).
+
+The backend commands compile an experimental scaffold; they do not produce a usable desktop compositor. Core checks do not validate a complete Niri session. The Android build does not replace physical-device testing.
 
 ## Grayman configuration
 
@@ -129,6 +139,12 @@ sh scripts/install-grayman-config.sh
 
 The installer is designed to preserve existing Niri settings, validate the resulting configuration when Niri is available, and create a backup before changing the main configuration. Review the script before running it. Keep your existing XFCE session available until a separate Niri session has been tested and a rollback path is confirmed.
 
+## Android launcher
+
+The standalone Android app lives in [android-launcher/](android-launcher/). It registers as a HOME activity, lists launchable apps, filters the list as you type, and lets you long-press apps to manage a locally stored Favorites row. Its manifest does not request Internet access, accessibility access, device-admin privileges, or background services. Android package visibility is limited to launcher activities.
+
+This is an early alpha. The Android build pipeline produces a debug artifact for testing; there is no signed production APK or release yet. Keep the device's existing launcher installed as a fallback.
+
 ## Security and privacy
 
 The project engineering baseline is to:
@@ -141,7 +157,7 @@ The project engineering baseline is to:
 - Avoid hidden persistence, process hiding, covert monitoring, and security-check bypasses.
 - Track upstream fixes and review dependency advisories.
 
-These are design goals, not a guarantee that the host, kernel, compositor, drivers, applications, or dependencies are vulnerability-free.
+The Android launcher uses only app-private preferences for favorites and does not request network permission. These are design goals, not a guarantee that the host, kernel, compositor, drivers, applications, or dependencies are vulnerability-free.
 
 ## Performance
 
@@ -158,6 +174,7 @@ Preserve upstream copyright and license notices and comply with applicable GPL o
 
 - [Niri foundation](docs/NIRI-FOUNDATION.md)
 - [Void Linux build and XFCE-safe testing](docs/VOID-LINUX.md)
+- [Android launcher](android-launcher/README.md)
 - [Security policy](SECURITY.md)
 - [OPSEC baseline](docs/OPSEC.md)
 - [Grayman theme](docs/GRAYMAN-THEME.md)
@@ -173,4 +190,4 @@ Repository: https://github.com/j4s3ph4/f4lk-wm
 
 ---
 
-Built in Rust by **f4lkN Studios**.
+Built in Rust and Kotlin by **f4lkN Studios**.
