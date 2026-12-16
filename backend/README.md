@@ -6,10 +6,11 @@ This crate is the Linux-only Smithay integration boundary for f4lk-wm. It is int
 
 **Early protocol foundation — not a usable desktop compositor.**
 
-The executable creates a Smithay display, registers `wl_compositor` and `xdg_wm_base`, publishes an automatically selected Wayland listening socket through calloop, accepts clients, and dispatches/flushes protocol requests. It sends initial configure events for toplevels and popups and tracks their handles. It does not yet map, position, focus, or present client surfaces. It does not:
+The executable creates a Smithay display, registers `wl_compositor` and `xdg_wm_base`, publishes an automatically selected Wayland listening socket through calloop, accepts clients, and dispatches/flushes protocol requests. It sends initial configure events for toplevels and popups and tracks their surface handles. Accepted client handles are not copied into a second unbounded collection; the display manages protocol-side client lifetime.
+
+It does not yet map, position, focus, or present client surfaces. It does not:
 
 - implement output-aware xdg-shell positioning, popup grabs, or full window lifecycle handling;
-- create outputs or render/present client buffers;
 - create outputs or render/present client buffers;
 - create seats or process keyboard, pointer, or touch input;
 - map native Wayland surfaces into the shared `WindowManager`;
