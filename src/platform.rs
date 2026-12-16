@@ -107,6 +107,8 @@ impl WindowManager {
         protocol: ClientProtocol,
     ) -> bool {
         if self.windows.contains_key(&id) || !self.workspaces.contains_key(&workspace) {
+            #[cfg(feature = "debug-logging")]
+            tracing::debug!(event = "window_registration_rejected");
             return false;
         }
         let _ = self.windows.insert(
@@ -122,6 +124,8 @@ impl WindowManager {
             target.windows.push(id);
             target.focused = Some(id);
         }
+        #[cfg(feature = "debug-logging")]
+        tracing::debug!(event = "window_registered", protocol = ?protocol);
         true
     }
 
@@ -135,6 +139,8 @@ impl WindowManager {
                 workspace.focused = workspace.windows.last().copied();
             }
         }
+        #[cfg(feature = "debug-logging")]
+        tracing::debug!(event = "window_removed");
         true
     }
 
@@ -160,6 +166,8 @@ impl WindowManager {
             workspace.windows.push(id);
             workspace.focused = Some(id);
         }
+        #[cfg(feature = "debug-logging")]
+        tracing::debug!(event = "window_moved");
         true
     }
 
