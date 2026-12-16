@@ -48,13 +48,25 @@ jobs:
       - name: Tests
         run: cargo test --all-targets
 
-      - name: Check Smithay nested backend
+      - name: Check Smithay Wayland feature
+        if: runner.os == 'Linux'
+        run: cargo check --features wayland-compositor
+
+      - name: Check XWayland compatibility feature
+        if: runner.os == 'Linux'
+        run: cargo check --features xwayland
+
+      - name: Check nested Smithay backend
         if: runner.os == 'Linux'
         run: cargo check --features nested-compositor
 
-      - name: Check standalone Wayland backend
+      - name: Check standalone Wayland backend crate
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml
+
+      - name: Check backend XWayland feature
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml --features xwayland
 
       - name: Release build
         run: cargo build --release
