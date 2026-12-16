@@ -135,8 +135,8 @@ jobs:
         run: |
           config="$(mktemp)"
           trap 'rm -f "$config"' EXIT
-          printf 'include "%s/config/niri/grayman-layout.kdl"\\n' "$GITHUB_WORKSPACE" > "$config"
+          printf 'include "%s/config/niri/grayman-layout.kdl"\n' "$GITHUB_WORKSPACE" > "$config"
           NIRI_CONFIG="$config" ./vendor/niri/target/release/niri validate
 
       - name: Check installer shell syntax
-        run: sh -n scripts/build-niri.sh scripts/install-grayman-config.sh
+        run: sh -n scripts/build-niri.sh && sh -n scripts/install-grayman-config.sh
