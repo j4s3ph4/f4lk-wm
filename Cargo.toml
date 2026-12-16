@@ -20,6 +20,11 @@ wayland-compositor = ["dep:smithay"]
 xwayland = ["wayland-compositor", "smithay/xwayland"]
 nested-compositor = ["wayland-compositor", "smithay/backend_winit"]
 nested-x11 = ["xwayland", "smithay/backend_x11"]
+debug-logging = ["dep:tracing", "dep:tracing-subscriber"]
+
+[dependencies]
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 smithay = { version = "0.7", default-features = false, features = ["wayland_frontend", "desktop"], optional = true }
