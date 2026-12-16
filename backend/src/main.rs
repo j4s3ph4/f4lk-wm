@@ -7,23 +7,30 @@ use std::{
 };
 
 use smithay::{
-    delegate_compositor,
+    delegate_compositor, delegate_xdg_shell,
     reexports::{
         calloop::EventLoop,
         wayland_server::{
             backend::{ClientData, ClientId, DisconnectReason},
-            protocol::wl_surface::WlSurface,
+            protocol::{wl_seat, wl_surface::WlSurface},
             Client, Display,
         },
     },
+    utils::Serial,
     wayland::{
         compositor::{CompositorClientState, CompositorHandler, CompositorState},
+        shell::xdg::{
+            PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
+        },
         socket::ListeningSocketSource,
     },
 };
 
 struct BackendState {
     compositor_state: CompositorState,
+    xdg_shell_state: XdgShellState,
+    toplevels: Vec<ToplevelSurface>,
+    popups: Vec<PopupSurface>,
 }
 
 impl CompositorHandler for BackendState {
@@ -35,11 +42,14 @@ impl CompositorHandler for BackendState {
         &self,
         client: &'a Client,
     ) -> &'a CompositorClientState {
-        match client.get_data::<ClientState>() {\n            Some(client_state) => &client_state.compositor_state,\n            None => std::process::abort(),\n        }
+        match client.get_data::<ClientState>() {
+            Some(client_state) => &client_state.compositor_state,
+            None => std::process::abort(),
+        }
     }
 
     fn commit(&mut self, _surface: &WlSurface) {
-        // Surface lifecycle and rendering are implemented in later milestones.
+        // Buffer import, surface mapping and rendering are a later milestone.
     }
 }
 
@@ -49,7 +59,40 @@ impl AsMut<CompositorState> for BackendState {
     }
 }
 
+impl XdgShellHandler for BackendState {
+    fn xdg_shell_state(&mut self) -> &mut XdgShellState {
+        &mut self.xdg_shell_state
+    }
+
+    fn new_toplevel(&mut self, surface: ToplevelSurface) {
+        // Send the mandatory initial configure. No size is imposed yet.
+        let _ = surface.send_configure();
+        self.toplevels.push(surface);
+    }
+
+    fn new_popup(&mut self, surface: PopupSurface, _positioner: PositionerState) {
+        // Configure protocol state; positioning and popup constraints are not
+        // implemented until output geometry and a seat are available.
+        let _ = surface.send_configure();
+        self.popups.push(surface);
+    }
+
+    fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, _serial: Serial) {
+        // Interactive popup grabs require the not-yet-implemented input seat.
+    }
+
+    fn reposition_request(
+        &mut self,
+        surface: PopupSurface,
+        _positioner: PositionerState,
+        token: u32,
+    ) {
+        let _ = surface.send_repositioned(token);
+    }
+}
+
 delegate_compositor!(BackendState);
+delegate_xdg_shell!(BackendState);
 
 #[derive(Default)]
 struct ClientState {
@@ -70,8 +113,11 @@ struct Runtime {
 fn main() -> Result<(), Box<dyn Error>> {
     let display = Display::<BackendState>::new()?;
     let display_handle = display.handle();
-    let mut state = BackendState {
+    let state = BackendState {
         compositor_state: CompositorState::new::<BackendState>(&display_handle),
+        xdg_shell_state: XdgShellState::new::<BackendState>(&display_handle),
+        toplevels: Vec::new(),
+        popups: Vec::new(),
     };
 
     let mut event_loop = EventLoop::<Runtime>::try_new()?;
@@ -92,14 +138,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     })?;
 
-    let socket_name = std::env::var("WAYLAND_DISPLAY")
-        .unwrap_or_else(|_| "managed by Smithay socket source".to_owned());
-    println!("f4lk-wm Wayland socket initialized ({socket_name}).");
-    println!("Available protocol: wl_compositor; shell, input, outputs and rendering are not implemented.");
+    println!("f4lk-wm Wayland socket initialized.");
+    println!("Protocols: wl_compositor and xdg_wm_base.");
+    println!("Window presentation, input, outputs and rendering are not implemented.");
 
     loop {
         event_loop.dispatch(Duration::from_millis(16), &mut runtime)?;
-        runtime.display.dispatch_clients(&mut state)?;
+        runtime.display.dispatch_clients(&state)?;
         runtime.display.flush_clients()?;
     }
 }
