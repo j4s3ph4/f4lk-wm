@@ -1,6 +1,13 @@
 #![deny(unsafe_code)]
 
-use std::{error::Error, sync::Arc, time::Duration};
+use std::{
+    error::Error,
+    fs,
+    os::unix::fs::MetadataExt,
+    path::{Component, Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 
 use smithay::{
     delegate_compositor, delegate_xdg_shell,
@@ -21,6 +28,44 @@ use smithay::{
         socket::ListeningSocketSource,
     },
 };
+
+fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
+    let runtime_dir = std::env::var_os("XDG_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .ok_or("XDG_RUNTIME_DIR is not set")?;
+
+    if !runtime_dir.is_absolute()
+        || runtime_dir.components().any(|component| component == Component::ParentDir)
+    {
+        return Err("XDG_RUNTIME_DIR must be an absolute, normalized path".into());
+    }
+
+    let metadata = fs::symlink_metadata(&runtime_dir)?;
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return Err("XDG_RUNTIME_DIR must be a real directory, not a symlink".into());
+    }
+
+    let canonical_dir = fs::canonicalize(&runtime_dir)?;
+    if canonical_dir != runtime_dir {
+        return Err("XDG_RUNTIME_DIR must not contain symlinked path components".into());
+    }
+
+    let current_uid = rustix::process::geteuid().as_raw();
+    if metadata.uid() != current_uid {
+        return Err("XDG_RUNTIME_DIR is not owned by the effective user".into());
+    }
+
+    let mode = metadata.mode() & 0o777;
+    if mode & 0o077 != 0 || mode & 0o700 != 0o700 {
+        return Err("XDG_RUNTIME_DIR must have private 0700 permissions".into());
+    }
+
+    if rustix::process::geteuid().is_root() {
+        return Err("f4lk-wm must not run as root".into());
+    }
+
+    Ok(runtime_dir)
+}
 
 struct BackendState {
     compositor_state: CompositorState,
@@ -106,6 +151,12 @@ struct Runtime {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    validate_runtime_dir()?;
+
+    // Smithay creates both the socket and its lock file. A restrictive process
+    // umask keeps them private before either filesystem entry becomes visible.
+    let _ = rustix::process::umask(rustix::fs::Mode::from_bits_truncate(0o077));
+
     let display = Display::<BackendState>::new()?;
     let display_handle = display.handle();
     let mut state = BackendState {
