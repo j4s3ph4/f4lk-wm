@@ -1,6 +1,6 @@
 # f4lk-wm
 
-**A cross-platform Rust tiling engine and Linux Wayland compositor project.**
+**A modular Rust tiling window manager and cross-platform window-management core.**
 
 Inspired by *Serial Experiments Lain*: dark interfaces, terminal aesthetics,
 network culture, and the Wired.
@@ -8,99 +8,78 @@ network culture, and the Wired.
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg)](https://github.com/j4s3ph4/f4lk-wm/actions)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-## Vision
+## Project status
 
-f4lk-wm is a modular window-management project written in Rust.
+Early development. The portable layout engine and platform-neutral window
+state manager are implemented. The Linux native compositor/window-manager
+adapters are not yet production-ready.
 
-Its architecture separates the portable window-management core from
-operating-system-specific display and input backends.
+Implemented in the shared Rust core:
+- Master + Stack, Monocle, and Columns layouts
+- Window registration, removal, focus tracking, and workspace movement
+- Per-workspace layout and gap settings
+- Floating-window exclusion from tiling calculations
+- Platform-neutral geometry and placement
+- Unit tests and cross-platform CI for Linux, Windows, and macOS
+- Unsafe Rust forbidden in the core
 
-The long-term goal is to support native window management on multiple
-desktop platforms without tying the core engine to one operating system.
+Not yet implemented:
+- Complete Wayland compositor (Smithay backend is a foundation, not a usable session)
+- X11 window-manager adapter
+- Native Windows and macOS window-management adapters
+- Android system-level window manager (not available to an ordinary app)
+- Configuration file, keybinding daemon, panel, and graphical settings UI
 
-## Current status
+## Platform compatibility
 
-Early development — the portable layout engine is implemented and tested.
+The shared core contains no OS-specific windowing dependency. Native adapters
+implement the `PlatformBackend` contract and translate native events and
+geometry operations to the shared types.
 
-Implemented:
-- Master + Stack tiling
-- Monocle layout
-- Column layout
-- Configurable gaps
-- Platform-independent geometry and placement
-- Automated Rust tests
-
-Planned:
-- Smithay 0.7 Wayland frontend dependency (foundation; compositor implementation pending)
-- Window lifecycle and focus management
-- Workspaces and keyboard shortcuts
-- Configuration and theming
-- Lain-inspired graphical interface
-- Additional native platform backends
-
-## Platform strategy
-
-| Platform | Intended support |
+| Platform | Current capability |
 |---|---|
-| Linux x86-64 | Native Wayland compositor |
-| Linux ARM64 | Native Wayland compositor |
-| Android / Termux ARM64 | Development and core testing |
-| Windows x86-64 | Portable core and tests |
-| macOS ARM64 / x86-64 | Portable core and tests |
+| Linux x86-64 / ARM64 | Shared core builds; native Wayland/X11 adapter in development |
+| Windows x86-64 | Shared core and tests; native adapter planned |
+| macOS ARM64 / x86-64 | Shared core and tests; native adapter planned |
+| Android / Termux ARM64 | Rust core development and testing; no system-WM privileges |
 
-**Important:** The current compositor backend is not implemented.
-Windows and macOS support currently means the portable core is designed
-to compile and run there, not that a native compositor is available.
+Cross-platform core compatibility does not mean one binary can replace every
+operating system's native window manager. Wayland, X11, Win32, and macOS each
+require their own adapter and platform permissions.
 
-Termux is a development environment, not a replacement for Android's
-system window manager.
+## Build and test the core
 
-## Requirements
-
-- Rust stable
-- Cargo
-- Git
-
-## Build and test
+Requirements: stable Rust and Cargo.
 
 ```sh
+git clone https://github.com/j4s3ph4/f4lk-wm
+cd f4lk-wm
 cargo fmt --all -- --check
 cargo test --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo build --release
-cargo run
 cargo run -- --version
 ```
 
-## Architecture
+The current default executable demonstrates the layout engine; it does not
+start a desktop session or replace XFCE, sway, or another window manager.
 
-```text
-f4lk-wm
-├── Core
-│   ├── Layout engine
-│   ├── Window geometry
-│   └── Workspace logic
-│
-├── Platform backends
-│   ├── Linux / Wayland
-│   ├── Windows (planned)
-│   └── macOS (planned)
-│
-└── Interface
-    ├── Lain theme
-    └── Configuration
-```
+## Core API
 
-The core should remain independent of platform-specific windowing libraries.
-Platform backends will be isolated behind interfaces.
+The `WindowManager` type tracks native window IDs, workspaces, focus, layouts,
+and floating state without depending on a platform API. A backend can call
+`arrange_workspace` to obtain geometry and apply it to its native windows.
+
+`PlatformBackend` defines the small adapter boundary for applying placements
+and requesting focus. Platform-specific crates should depend on this core
+instead of adding OS APIs to the layout/state modules.
+
+## Security
+
+The core forbids unsafe Rust and denies ignored `must_use` results. A future
+compositor must run unprivileged, validate client-controlled inputs, and keep
+client content and credentials out of logs. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-GNU General Public License v3.0 only.
-See [LICENSE](LICENSE).
-
-## Contributing
-
-Contributions, testing, bug reports, and platform development are welcome.
-
-The project is developed in public at
-https://github.com/j4s3ph4/f4lk-wm
+GNU General Public License v3.0 only. See [LICENSE](LICENSE).
