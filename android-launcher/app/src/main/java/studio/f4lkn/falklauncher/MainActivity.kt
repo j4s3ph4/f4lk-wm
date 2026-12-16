@@ -1,11 +1,16 @@
 package studio.f4lkn.falklauncher
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,23 +19,64 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val background = Color.rgb(16, 19, 22)
-    private val surface = Color.rgb(25, 30, 34)
-    private val foreground = Color.rgb(222, 232, 234)
-    private val muted = Color.rgb(132, 151, 157)
-    private val accent = Color.rgb(114, 199, 212)
+    private data class Palette(
+        val name: String,
+        val background: Int,
+        val surface: Int,
+        val foreground: Int,
+        val muted: Int,
+        val accent: Int
+    )
+
+    private val palettes = listOf(
+        Palette("Grayman", Color.rgb(16, 19, 22), Color.rgb(25, 30, 34),
+            Color.rgb(222, 232, 234), Color.rgb(132, 151, 157), Color.rgb(114, 199, 212)),
+        Palette("OLED", Color.BLACK, Color.rgb(18, 20, 23),
+            Color.rgb(238, 242, 244), Color.rgb(125, 139, 145), Color.rgb(100, 210, 190)),
+        Palette("Frost", Color.rgb(18, 27, 38), Color.rgb(29, 43, 58),
+            Color.rgb(225, 237, 248), Color.rgb(145, 169, 190), Color.rgb(126, 183, 255)),
+        Palette("Amber", Color.rgb(25, 20, 16), Color.rgb(39, 30, 23),
+            Color.rgb(241, 225, 204), Color.rgb(166, 143, 119), Color.rgb(232, 166, 91))
+    )
+    private var palette = palettes.first()
+    private val background get() = palette.background
+    private val surface get() = palette.surface
+    private val foreground get() = palette.foreground
+    private val muted get() = palette.muted
+    private val accent get() = palette.accent
+    private lateinit var rootView: LinearLayout
+    private var wallpaperUri: Uri? = null
+
+    private val wallpaperPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+                wallpaperUri = uri
+                getSharedPreferences("launcher", MODE_PRIVATE).edit()
+                    .putString("wallpaper_uri", uri.toString())
+                    .apply()
+                applyWallpaper()
+            } catch (_: SecurityException) {
+                // Keep the current wallpaper if persistent access is denied.
+            }
+        }
+    }
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var appContainer: LinearLayout
     private lateinit var favoritesContainer: LinearLayout
@@ -58,9 +104,12 @@ class MainActivity : Activity() {
         window.statusBarColor = background
         window.navigationBarColor = background
 
-        getSharedPreferences("launcher", MODE_PRIVATE)
-            .getStringSet("favorites", emptySet())
-            ?.let { favorites.addAll(it) }
+        val preferences = getSharedPreferences("launcher", MODE_PRIVATE)
+        preferences.getStringSet("favorites", emptySet())?.let { favorites.addAll(it) }
+        palette = palettes.firstOrNull {
+            it.name == preferences.getString("theme", "Grayman")
+        } ?: palettes.first()
+        wallpaperUri = preferences.getString("wallpaper_uri", null)?.let(Uri::parse)
 
         buildInterface()
         loadApps()
@@ -101,11 +150,12 @@ class MainActivity : Activity() {
     }
 
     private fun buildInterface() {
-        val root = LinearLayout(this).apply {
+        rootView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(28), dp(22), dp(12))
             setBackgroundColor(this@MainActivity.background)
         }
+        val root = rootView
 
         val brand = label("f4lk-wm  /  WIRED", 12f, accent, true)
         brand.letterSpacing = 0.16f
@@ -124,6 +174,24 @@ class MainActivity : Activity() {
         }
         root.addView(dateLabel, matchWrap())
         updateClockAndDate()
+
+        val customizationRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        customizationRow.addView(actionButton("THEME: ${palette.name}") {
+            showThemePicker()
+        }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) })
+        customizationRow.addView(actionButton("WALLPAPER") {
+            wallpaperPicker.launch(arrayOf("image/*"))
+        }.apply {
+            setOnLongClickListener {
+                clearWallpaper()
+                true
+            }
+            contentDescription = "Choose wallpaper. Long press to reset wallpaper"
+        }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        root.addView(customizationRow, matchWrap())
 
         search = EditText(this).apply {
             hint = "Search applications"
@@ -182,6 +250,7 @@ class MainActivity : Activity() {
         }, matchWrap())
 
         setContentView(root)
+        applyWallpaper()
 
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -301,6 +370,81 @@ class MainActivity : Activity() {
             // A disabled or unavailable activity should not crash the home screen.
         }
     }
+
+    private fun showThemePicker() {
+        val names = palettes.map { it.name }.toTypedArray()
+        val selected = palettes.indexOfFirst { it.name == palette.name }.coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Choose launcher theme")
+            .setSingleChoiceItems(names, selected) { dialog, which ->
+                palette = palettes[which]
+                getSharedPreferences("launcher", MODE_PRIVATE).edit()
+                    .putString("theme", palette.name)
+                    .apply()
+                dialog.dismiss()
+                recreate()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun clearWallpaper() {
+        wallpaperUri = null
+        getSharedPreferences("launcher", MODE_PRIVATE).edit()
+            .remove("wallpaper_uri")
+            .apply()
+        applyWallpaper()
+    }
+
+    private fun applyWallpaper() {
+        if (!::rootView.isInitialized) return
+        val uri = wallpaperUri
+        if (uri == null) {
+            rootView.background = ColorDrawable(background)
+            return
+        }
+        try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, bounds)
+            }
+            val targetWidth = resources.displayMetrics.widthPixels.coerceAtLeast(1)
+            val targetHeight = resources.displayMetrics.heightPixels.coerceAtLeast(1)
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= targetWidth &&
+                bounds.outHeight / (sample * 2) >= targetHeight
+            ) {
+                sample *= 2
+            }
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            val bitmap = contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, options)
+            }
+            if (bitmap != null) {
+                rootView.background = BitmapDrawable(resources, bitmap).apply {
+                    gravity = Gravity.FILL
+                    alpha = 92
+                }
+            } else {
+                rootView.background = ColorDrawable(background)
+            }
+        } catch (_: Exception) {
+            rootView.background = ColorDrawable(background)
+        }
+    }
+
+    private fun actionButton(text: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            this.text = text
+            textSize = 10f
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            setTextColor(accent)
+            setBackgroundColor(surface)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
 
     private fun label(text: String, size: Float, color: Int, bold: Boolean): TextView =
         TextView(this).apply {
