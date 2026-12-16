@@ -9,7 +9,7 @@ f4lk-wm is a Rust project with a portable layout/window-state engine and a separ
 
 > **Status: experimental foundation, not a finished window manager.**
 >
-> The shared Rust core is implemented and tested. The Smithay backend currently creates a Wayland display object and event loop, then exits. It does not yet publish a Wayland socket, manage clients, render windows, handle input, launch XWayland, or start a desktop session. Do not use it as a replacement for XFCE, Sway, or another working desktop.
+> The shared Rust core is implemented and tested. The Smithay backend now publishes an automatically selected Wayland socket, registers `wl_compositor`, accepts clients, and dispatches/flushes protocol requests. It does not yet implement xdg-shell, outputs, input, rendering, window management, XWayland, or a desktop session. Do not use it as a replacement for XFCE, Sway, or another working desktop.
 
 ## Vision
 
@@ -56,7 +56,7 @@ The intended Linux architecture is one Wayland compositor with XWayland compatib
 
 ### Linux backend
 
-The independent `backend/` crate is a **Smithay integration scaffold**, not a running compositor. It currently initializes the Smithay event-loop and Wayland-display types and exits. The next work is to implement the listening socket, compositor globals, xdg-shell, seats/input, outputs, buffer rendering, surface-to-core mapping, and session lifecycle.
+The independent `backend/` crate is an **early Wayland protocol foundation**, not a usable desktop compositor. It publishes a private Wayland socket, registers `wl_compositor`, accepts clients, and runs the calloop/Wayland dispatch loop. xdg-shell, seats/input, outputs, buffer rendering, surface-to-core mapping, and session lifecycle remain unimplemented.
 
 Backend-specific status and ordered implementation gates: [backend/README.md](backend/README.md).
 
@@ -160,9 +160,9 @@ Feature checks are compile-time checks only. X11 runtime compatibility additiona
 - [x] Shared Wayland/X11 client identity model.
 - [x] Grayman theme tokens and design specification.
 - [x] Security/OPSEC baseline and opt-in diagnostic foundation.
-- [x] Smithay backend crate scaffold and feature boundaries.
+- [x] Smithay backend crate and initial Wayland socket / `wl_compositor` dispatch loop.
 - [x] GTK 3/4 compatibility target and test plan.
-- [ ] Wayland socket, compositor globals, and xdg-shell lifecycle.
+- [ ] xdg-shell lifecycle and safe socket/runtime-directory validation.
 - [ ] Seat/input handling and focus transitions.
 - [ ] Output discovery, rendering, buffer import, and presentation.
 - [ ] Map native Wayland surfaces to shared core windows.
