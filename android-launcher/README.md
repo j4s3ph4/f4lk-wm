@@ -4,7 +4,7 @@ A native Kotlin Android home-screen launcher companion to f4lk-wm. It uses a min
 
 ## Features
 
-- Declares the Android `HOME` and `DEFAULT` intent categories so Android can offer it as the default home app.
+- Declares the Android HOME and DEFAULT intent categories so Android can offer it as the default home app.
 - Lists launchable applications and opens them through Android's package manager.
 - Filters the app list as you type.
 - Long-press an app row to add or remove it from Favorites.
@@ -15,6 +15,10 @@ A native Kotlin Android home-screen launcher companion to f4lk-wm. It uses a min
 - Back clears an active search instead of closing the home screen.
 - Handles system window insets on modern Android versions.
 - No Internet permission, analytics, ads, accessibility service, background service, or device-admin capability.
+
+## Architecture compatibility
+
+The launcher is written in Kotlin and contains no bundled native shared libraries or NDK code. Android therefore packages it as an architecture-neutral APK: the same APK can install on supported ARM devices (armeabi-v7a, arm64-v8a) and x86 devices (x86, x86_64), provided the device runs Android 8.0/API 26 or newer. No separate ARM/x64 APK split is needed. Re-check this if native dependencies are introduced later.
 
 ## Build
 
@@ -45,7 +49,7 @@ Then choose **f4lk launcher** in Android Settings → Apps → Default apps → 
 
 ## Build pipeline
 
-GitHub Actions builds both APK variants and uploads them as the `f4lk-launcher-apks` workflow artifact. Open the repository's Actions page, select the latest successful **Cross-platform Build** run for the `feat/android-launcher` branch, and download the artifact.
+GitHub Actions builds both APK variants and uploads them as the f4lk-launcher-apks workflow artifact. Open the repository's Actions page, select the latest successful Cross-platform Build run for the feat/android-launcher branch, and download the artifact.
 
 The debug APK is signed with the temporary Android debug certificate and is for testing only. The release APK is unsigned. A production/release-signed APK requires a private signing key stored outside the repository (for example, in protected CI secrets). Never commit keystores or passwords. Android updates must continue to use the same signing identity.
 
@@ -60,4 +64,4 @@ The debug APK is signed with the temporary Android debug certificate and is for 
 
 ## Branding and license
 
-Built by **f4lkN Studios** as part of f4lk-wm. The repository's GPL-3.0-only license applies; see the root [LICENSE](../LICENSE).
+Built by **f4lkN Studios** as part of f4lk-wm. The repository's GPL-3.0-only license applies; see the root LICENSE.
