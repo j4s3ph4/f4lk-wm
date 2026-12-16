@@ -1,10 +1,6 @@
 #![deny(unsafe_code)]
 
-use std::{
-    error::Error,
-    sync::Arc,
-    time::Duration,
-};
+use std::{error::Error, sync::Arc, time::Duration};
 
 use smithay::{
     delegate_compositor, delegate_xdg_shell,
@@ -107,7 +103,6 @@ impl ClientData for ClientState {
 
 struct Runtime {
     display: Display<BackendState>,
-    clients: Vec<Client>,
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -122,19 +117,17 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut event_loop = EventLoop::<Runtime>::try_new()?;
     let socket = ListeningSocketSource::new_auto()?;
-    let mut runtime = Runtime {
-        display,
-        clients: Vec::new(),
-    };
+    let mut runtime = Runtime { display };
 
     event_loop.handle().insert_source(socket, |stream, _, runtime| {
-        match runtime
+        // The display owns the protocol-side client lifecycle. Do not retain
+        // an additional unbounded vector of Client handles here.
+        if let Err(error) = runtime
             .display
             .handle()
             .insert_client(stream, Arc::new(ClientState::default()))
         {
-            Ok(client) => runtime.clients.push(client),
-            Err(error) => eprintln!("f4lk-wm: rejected Wayland client: {error}"),
+            eprintln!("f4lk-wm: rejected Wayland client: {error}");
         }
     })?;
 
