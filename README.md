@@ -155,6 +155,7 @@ The existing f4lk-wm code is GPL-3.0-only. Niri v26.04 is GPL-3.0-or-later. Pres
 ## Documentation
 
 - [Niri foundation and security profile](docs/NIRI-FOUNDATION.md)
+- [Void Linux build and XFCE-safe testing](docs/VOID-LINUX.md)
 - [Security policy](SECURITY.md)
 - [OPSEC baseline](docs/OPSEC.md)
 - [Grayman theme](docs/GRAYMAN-THEME.md)
