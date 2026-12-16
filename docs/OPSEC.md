@@ -15,8 +15,11 @@ attacker from learning information. A desktop theme is not a security control.
 - Keep device access under the active seat/session manager (for example,
   logind/seatd); do not create world-writable DRM or input device nodes.
 - Keep the Wayland socket inside the user's runtime directory with restrictive
-  ownership and permissions. Refuse unsafe runtime-directory ownership or
-  permissions rather than silently weakening them.
+  ownership and permissions. The backend checks that `XDG_RUNTIME_DIR` is an
+  absolute normalized non-symlink directory owned by the effective user with
+  private `0700` permissions, and refuses to start if the check fails.
+- Apply a restrictive `077` process umask before creating the Wayland socket
+  and its lock file so they are not exposed to other local users by default.
 - Do not expose compositor control sockets or debug endpoints on TCP.
 
 ## Client and protocol boundaries
