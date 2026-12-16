@@ -1,6 +1,6 @@
 [package]
 name = "f4lk-wm"
-version = "0.3.0"
+version = "0.2.0"
 edition = "2024"
 description = "Hybrid Rust window manager: Wayland compositor with X11 application compatibility"
 license = "GPL-3.0-only"
@@ -17,9 +17,7 @@ path = "src/main.rs"
 [features]
 default = []
 wayland-compositor = ["dep:smithay"]
-# Run legacy X11 applications inside the Wayland compositor through XWayland.
 xwayland = ["wayland-compositor", "smithay/xwayland"]
-# Nested development backends: run the compositor inside an existing desktop.
 nested-compositor = ["wayland-compositor", "smithay/backend_winit"]
 nested-x11 = ["xwayland", "smithay/backend_x11"]
 
