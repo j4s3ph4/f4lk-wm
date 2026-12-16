@@ -231,7 +231,7 @@ impl WindowManager {
                 self.windows
                     .get(window_id)
                     .filter(|window| !window.floating)
-                    .map(|window| usize::try_from(window.id.0).ok()?)
+                    .and_then(|window| usize::try_from(window.id.0).ok())
             })
             .collect();
         arrange(&tiled, area, workspace.layout, workspace.gap)
