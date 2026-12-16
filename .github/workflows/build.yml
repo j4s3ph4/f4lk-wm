@@ -30,20 +30,22 @@ jobs:
             sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
           fi
           test -x "$sdkmanager"
-          yes | "$sdkmanager" --licenses >/dev/null
+          yes | "$sdkmanager" --licenses >/dev/null || true
           "$sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build launcher
+      - name: Build launcher APKs
         working-directory: android-launcher
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug assembleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: f4lk-launcher-debug
-          path: android-launcher/app/build/outputs/apk/debug/app-debug.apk
+          name: f4lk-launcher-apks
+          path: |
+            android-launcher/app/build/outputs/apk/debug/app-debug.apk
+            android-launcher/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
 
   test:
