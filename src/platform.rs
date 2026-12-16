@@ -315,7 +315,9 @@ mod tests {
         );
         assert!(manager.remove_window(WindowId(2)));
         assert_eq!(
-            manager.workspace(WorkspaceId(1)).map(|workspace| workspace.focused),
+            manager
+                .workspace(WorkspaceId(1))
+                .map(|workspace| workspace.focused),
             Some(Some(WindowId(1)))
         );
         assert!(!manager.remove_window(WindowId(2)));
