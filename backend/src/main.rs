@@ -113,7 +113,7 @@ struct Runtime {
 fn main() -> Result<(), Box<dyn Error>> {
     let display = Display::<BackendState>::new()?;
     let display_handle = display.handle();
-    let state = BackendState {
+    let mut state = BackendState {
         compositor_state: CompositorState::new::<BackendState>(&display_handle),
         xdg_shell_state: XdgShellState::new::<BackendState>(&display_handle),
         toplevels: Vec::new(),
@@ -144,7 +144,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     loop {
         event_loop.dispatch(Duration::from_millis(16), &mut runtime)?;
-        runtime.display.dispatch_clients(&state)?;
+        runtime.display.dispatch_clients(&mut state)?;
         runtime.display.flush_clients()?;
     }
 }
