@@ -23,9 +23,7 @@ use smithay::{
     utils::Serial,
     wayland::{
         compositor::{CompositorClientState, CompositorHandler, CompositorState},
-        shell::xdg::{
-            PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
-        },
+        shell::xdg::{PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState},
         socket::ListeningSocketSource,
     },
 };
@@ -36,15 +34,12 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "XDG_RUNTIME_DIR is not set"))?;
 
     if !runtime_dir.is_absolute()
-        || runtime_dir
-            .components()
-            .any(|component| component == Component::ParentDir)
+        || runtime_dir.components().any(|component| component == Component::ParentDir)
     {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "XDG_RUNTIME_DIR must be an absolute, normalized path",
-        )
-        .into());
+        ).into());
     }
 
     let metadata = fs::symlink_metadata(&runtime_dir)?;
@@ -52,8 +47,7 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "XDG_RUNTIME_DIR must be a real directory, not a symlink",
-        )
-        .into());
+        ).into());
     }
 
     let canonical_dir = fs::canonicalize(&runtime_dir)?;
@@ -61,8 +55,7 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "XDG_RUNTIME_DIR must not contain symlinked path components",
-        )
-        .into());
+        ).into());
     }
 
     let current_uid = rustix::process::geteuid().as_raw();
@@ -70,8 +63,7 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "XDG_RUNTIME_DIR is not owned by the effective user",
-        )
-        .into());
+        ).into());
     }
 
     let mode = metadata.mode() & 0o777;
@@ -79,16 +71,14 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "XDG_RUNTIME_DIR must have private 0700 permissions",
-        )
-        .into());
+        ).into());
     }
 
     if rustix::process::geteuid().is_root() {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "f4lk-wm must not run as root",
-        )
-        .into());
+        ).into());
     }
 
     Ok(runtime_dir)
@@ -97,8 +87,6 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
 struct BackendState {
     compositor_state: CompositorState,
     xdg_shell_state: XdgShellState,
-    toplevels: Vec<ToplevelSurface>,
-    popups: Vec<PopupSurface>,
 }
 
 impl CompositorHandler for BackendState {
@@ -106,10 +94,9 @@ impl CompositorHandler for BackendState {
         &mut self.compositor_state
     }
 
-    fn client_compositor_state<'a>(
-        &self,
-        client: &'a Client,
-    ) -> &'a CompositorClientState {
+    fn client_compositor_state<'a>(&self, client: &'a Client) -> &'a CompositorClientState {
+        // Every client is inserted below with ClientState. A missing value is
+        // an internal invariant violation, not recoverable client input.
         match client.get_data::<ClientState>() {
             Some(client_state) => &client_state.compositor_state,
             None => std::process::abort(),
@@ -117,7 +104,7 @@ impl CompositorHandler for BackendState {
     }
 
     fn commit(&mut self, _surface: &WlSurface) {
-        // Buffer import, surface mapping and rendering are a later milestone.
+        // Buffer import, surface mapping and rendering are not implemented yet.
     }
 }
 
@@ -133,16 +120,15 @@ impl XdgShellHandler for BackendState {
     }
 
     fn new_toplevel(&mut self, surface: ToplevelSurface) {
-        // Send the mandatory initial configure. No size is imposed yet.
+        // Send the mandatory initial configure. Surface tracking is deferred
+        // until mapping, output placement and destruction handling exist.
         let _ = surface.send_configure();
-        self.toplevels.push(surface);
     }
 
     fn new_popup(&mut self, surface: PopupSurface, _positioner: PositionerState) {
-        // Configure protocol state; positioning and popup constraints are not
-        // implemented until output geometry and a seat are available.
+        // Configure protocol state only; positioning and grabs need outputs
+        // and an input seat, neither of which exists in this scaffold.
         let _ = surface.send_configure();
-        self.popups.push(surface);
     }
 
     fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, _serial: Serial) {
@@ -169,7 +155,6 @@ struct ClientState {
 
 impl ClientData for ClientState {
     fn initialized(&self, _client_id: ClientId) {}
-
     fn disconnected(&self, _client_id: ClientId, _reason: DisconnectReason) {}
 }
 
@@ -180,8 +165,8 @@ struct Runtime {
 fn main() -> Result<(), Box<dyn Error>> {
     validate_runtime_dir()?;
 
-    // Smithay creates both the socket and its lock file. A restrictive process
-    // umask keeps them private before either filesystem entry becomes visible.
+    // Smithay creates both the socket and lock file. Apply a restrictive
+    // umask before either filesystem entry becomes visible.
     let _ = rustix::process::umask(rustix::fs::Mode::from_bits_truncate(0o077));
 
     let display = Display::<BackendState>::new()?;
@@ -189,8 +174,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut state = BackendState {
         compositor_state: CompositorState::new::<BackendState>(&display_handle),
         xdg_shell_state: XdgShellState::new::<BackendState>(&display_handle),
-        toplevels: Vec::new(),
-        popups: Vec::new(),
     };
 
     let mut event_loop = EventLoop::<Runtime>::try_new()?;
@@ -198,8 +181,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut runtime = Runtime { display };
 
     event_loop.handle().insert_source(socket, |stream, _, runtime| {
-        // The display owns the protocol-side client lifecycle. Do not retain
-        // an additional unbounded vector of Client handles here.
         if let Err(error) = runtime
             .display
             .handle()
