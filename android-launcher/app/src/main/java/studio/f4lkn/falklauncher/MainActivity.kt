@@ -19,20 +19,20 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private data class Palette(
         val name: String,
         val background: Int,
@@ -110,6 +110,8 @@ class MainActivity : Activity() {
             it.name == preferences.getString("theme", "Grayman")
         } ?: palettes.first()
         wallpaperUri = preferences.getString("wallpaper_uri", null)?.let(Uri::parse)
+        window.statusBarColor = background
+        window.navigationBarColor = background
 
         buildInterface()
         loadApps()
@@ -331,7 +333,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), dp(8), dp(10), dp(8))
-            setBackgroundColor(this@MainActivity.background)
+            setBackgroundColor(Color.TRANSPARENT)
             isClickable = true
             isFocusable = true
             contentDescription = "Launch ${app.label}. Long press to toggle favorite"
