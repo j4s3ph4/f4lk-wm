@@ -269,8 +269,14 @@ mod tests {
         ));
         let workspace = manager.workspace(WorkspaceId(1));
         assert_eq!(workspace.map(|item| item.windows.len()), Some(2));
-        assert_eq!(manager.window(WindowId(101)).map(|item| item.protocol), Some(ClientProtocol::Wayland));
-        assert_eq!(manager.window(WindowId(202)).map(|item| item.protocol), Some(ClientProtocol::X11));
+        assert_eq!(
+            manager.window(WindowId(101)).map(|item| item.protocol),
+            Some(ClientProtocol::Wayland)
+        );
+        assert_eq!(
+            manager.window(WindowId(202)).map(|item| item.protocol),
+            Some(ClientProtocol::X11)
+        );
         assert_eq!(manager.arrange_workspace(WorkspaceId(1), AREA).len(), 2);
     }
 
@@ -293,9 +299,15 @@ mod tests {
         let mut manager = WindowManager::new();
         manager.add_window(WindowId(1), WorkspaceId(1));
         manager.add_window(WindowId(2), WorkspaceId(1));
-        assert_eq!(manager.workspace(WorkspaceId(1)).map(|workspace| workspace.focused), Some(Some(WindowId(2))));
+        assert_eq!(
+            manager.workspace(WorkspaceId(1)).map(|workspace| workspace.focused),
+            Some(Some(WindowId(2)))
+        );
         assert!(manager.remove_window(WindowId(2)));
-        assert_eq!(manager.workspace(WorkspaceId(1)).map(|workspace| workspace.focused), Some(Some(WindowId(1))));
+        assert_eq!(
+            manager.workspace(WorkspaceId(1)).map(|workspace| workspace.focused),
+            Some(Some(WindowId(1)))
+        );
         assert!(!manager.remove_window(WindowId(2)));
     }
 
@@ -305,8 +317,18 @@ mod tests {
         manager.add_workspace(WorkspaceId(2));
         manager.add_window(WindowId(7), WorkspaceId(1));
         assert!(manager.move_window(WindowId(7), WorkspaceId(2)));
-        assert_eq!(manager.workspace(WorkspaceId(1)).map(|workspace| workspace.windows.is_empty()), Some(true));
-        assert_eq!(manager.workspace(WorkspaceId(2)).map(|workspace| workspace.windows.as_slice()), Some(&[WindowId(7)][..]));
+        assert_eq!(
+            manager
+                .workspace(WorkspaceId(1))
+                .map(|workspace| workspace.windows.is_empty()),
+            Some(true)
+        );
+        assert_eq!(
+            manager
+                .workspace(WorkspaceId(2))
+                .map(|workspace| workspace.windows.as_slice()),
+            Some(&[WindowId(7)][..])
+        );
     }
 
     #[test]
@@ -327,7 +349,12 @@ mod tests {
         manager.add_window(WindowId(2), WorkspaceId(1));
         manager.set_layout(WorkspaceId(1), Layout::Monocle);
         manager.set_gap(WorkspaceId(1), -20);
-        assert_eq!(manager.workspace(WorkspaceId(1)).map(|workspace| (workspace.layout, workspace.gap)), Some((Layout::Monocle, 0)));
+        assert_eq!(
+            manager
+                .workspace(WorkspaceId(1))
+                .map(|workspace| (workspace.layout, workspace.gap)),
+            Some((Layout::Monocle, 0))
+        );
         assert_eq!(manager.arrange_workspace(WorkspaceId(1), AREA).len(), 2);
     }
 }
