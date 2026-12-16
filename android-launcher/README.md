@@ -7,9 +7,12 @@ A native Kotlin Android home-screen launcher companion to f4lk-wm. It uses a min
 - Declares the Android `HOME` and `DEFAULT` intent categories so Android can offer it as the default home app.
 - Lists launchable applications and opens them through Android's package manager.
 - Filters the app list as you type.
-- Long-press an app row or favorite to add/remove it from Favorites.
+- Long-press an app row to add or remove it from Favorites.
+- Shows favorite app icons and names in a horizontally scrollable shortcut strip.
+- Long-press a favorite shortcut to remove it.
 - Persists favorites locally in app-private preferences.
 - Refreshes the installed-app list when the launcher resumes.
+- Back clears an active search instead of closing the home screen.
 - Handles system window insets on modern Android versions.
 - No Internet permission, analytics, ads, accessibility service, background service, or device-admin capability.
 
