@@ -67,6 +67,18 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo check --features nested-x11
 
+      - name: Format standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo fmt --manifest-path backend/Cargo.toml -- --check
+
+      - name: Test standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo test --manifest-path backend/Cargo.toml
+
+      - name: Clippy standalone Wayland backend crate
+        if: runner.os == 'Linux'
+        run: cargo clippy --manifest-path backend/Cargo.toml --all-targets -- -D warnings
+
       - name: Check standalone Wayland backend crate
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml
@@ -74,6 +86,14 @@ jobs:
       - name: Check backend XWayland feature
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml --features xwayland
+
+      - name: Check backend nested Winit feature
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml --features nested-winit
+
+      - name: Check backend nested X11 feature
+        if: runner.os == 'Linux'
+        run: cargo check --manifest-path backend/Cargo.toml --features nested-x11
 
       - name: Release build
         run: cargo build --release
