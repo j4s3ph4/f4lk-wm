@@ -4,6 +4,9 @@ pub mod layout;
 pub mod platform;
 pub mod theme;
 
+#[cfg(feature = "debug-logging")]
+pub mod debug;
+
 pub use layout::{Layout, Placement, Rect, arrange};
 pub use platform::{
     ClientProtocol, ManagedWindow, PlatformBackend, WindowId, WindowManager, Workspace,
