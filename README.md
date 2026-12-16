@@ -12,8 +12,8 @@ network culture, and the Wired.
 
 Early development. The portable layout and window-state core are implemented.
 Smithay is the chosen Wayland compositor foundation. The XWayland feature
-boundary is now defined, but the actual compositor lifecycle, X11 window
-manager callbacks, and desktop session are not yet complete.
+boundary is defined, but the actual compositor lifecycle, X11 window-manager
+callbacks, and desktop session are not yet complete.
 
 ## Architecture
 
@@ -40,8 +40,29 @@ would require a separate x11rb-based adapter.
 - Explicit Wayland/X11 client protocol identity in one shared window model
 - Floating-window exclusion from tiling calculations
 - Platform-neutral geometry and placement
+- Grayman semantic palette tokens in `theme::grayman`
 - Unit tests and cross-platform CI for Linux, Windows, and macOS
 - Unsafe Rust forbidden in the core
+
+## Grayman theme
+
+A low-noise graphite interface with muted steel accents, neutral typography,
+thin borders, and restrained state colors. Sensitive window titles, paths,
+network identifiers, and clipboard contents are excluded from the default
+status-panel design. Theme tokens are implemented; the compositor renderer,
+panel, and settings UI remain future work.
+
+See [docs/GRAYMAN-THEME.md](docs/GRAYMAN-THEME.md).
+
+## OPSEC and privacy
+
+The security baseline prioritizes unprivileged execution, restrictive runtime
+sockets, bounded client inputs, no default telemetry or network listeners,
+and privacy-safe logging. Screen capture, input monitoring, and remote control
+must remain opt-in and visibly indicated. These are implementation
+requirements, not claims of anonymity or invisibility.
+
+See [SECURITY.md](SECURITY.md) and [docs/OPSEC.md](docs/OPSEC.md).
 
 ## Platform status
 
@@ -87,16 +108,6 @@ The `WindowManager` type tracks native window IDs, workspaces, focus, layouts,
 and floating state without depending on a platform API. Backends translate
 native events into these operations and apply returned geometry to native
 surfaces/windows.
-
-## Security
-
-The core forbids unsafe Rust and denies ignored `must_use` results. The
-compositor must run unprivileged, validate client-controlled inputs, and avoid
-logging client content or credentials. See [SECURITY.md](SECURITY.md).
-
-## Hybrid architecture notes
-
-See [docs/HYBRID-DESIGN.md](docs/HYBRID-DESIGN.md).
 
 ## License
 
