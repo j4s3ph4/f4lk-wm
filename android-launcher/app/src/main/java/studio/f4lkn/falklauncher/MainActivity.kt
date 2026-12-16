@@ -25,6 +25,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
 import java.text.SimpleDateFormat
@@ -79,6 +80,9 @@ class MainActivity : ComponentActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var appContainer: LinearLayout
     private lateinit var favoritesContainer: LinearLayout
+    private lateinit var recentContainer: LinearLayout
+    private lateinit var searchBackCallback: OnBackPressedCallback
+    private val recentPackages = mutableListOf<String>()
     private lateinit var search: EditText
     private lateinit var dateLabel: TextView
     private var apps: List<LauncherApp> = emptyList()
@@ -105,6 +109,7 @@ class MainActivity : ComponentActivity() {
 
         val preferences = getSharedPreferences("launcher", MODE_PRIVATE)
         preferences.getStringSet("favorites", emptySet())?.let { favorites.addAll(it) }
+        recentPackages.addAll(preferences.getString("recent_apps", "").orEmpty().split('\n').filter { it.isNotBlank() }.take(8))
         palette = palettes.firstOrNull {
             it.name == preferences.getString("theme", "Grayman")
         } ?: palettes.first()
@@ -113,6 +118,13 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = background
 
         buildInterface()
+        searchBackCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                search.text?.clear()
+                search.clearFocus()
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, searchBackCallback)
         loadApps()
         renderApps("")
         handler.post(clockTick)
@@ -124,13 +136,6 @@ class MainActivity : ComponentActivity() {
             updateClockAndDate()
             loadApps()
             renderApps(search.text?.toString().orEmpty())
-        }
-    }
-
-    @Deprecated("Back clears launcher search instead of closing the home screen")
-    override fun onBackPressed() {
-        if (::search.isInitialized && search.text.isNotEmpty()) {
-            search.text.clear()
         }
     }
 
@@ -229,6 +234,22 @@ class MainActivity : ComponentActivity() {
         favoritesScroll.addView(favoritesContainer)
         root.addView(favoritesScroll)
 
+        root.addView(label("RECENTLY OPENED", 10f, muted, true).apply {
+            letterSpacing = 0.14f
+            setPadding(0, dp(16), 0, dp(10))
+        }, matchWrap())
+        val recentScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            contentDescription = "Recently opened applications"
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(62))
+        }
+        recentContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        recentScroll.addView(recentContainer)
+        root.addView(recentScroll)
+
         root.addView(label("ALL APPLICATIONS", 10f, muted, true).apply {
             letterSpacing = 0.14f
             setPadding(0, dp(18), 0, dp(10))
@@ -256,6 +277,7 @@ class MainActivity : ComponentActivity() {
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                searchBackCallback.isEnabled = !s.isNullOrEmpty()
                 renderApps(s?.toString().orEmpty())
             }
             override fun afterTextChanged(s: Editable?) = Unit
@@ -285,6 +307,36 @@ class MainActivity : ComponentActivity() {
         if (!::appContainer.isInitialized) return
         appContainer.removeAllViews()
         favoritesContainer.removeAllViews()
+        recentContainer.removeAllViews()
+
+        recentPackages.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }.forEach { app ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(4), dp(8), dp(4))
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Reopen ${app.label}"
+                setOnClickListener { launch(app) }
+                setOnLongClickListener {
+                    recentPackages.remove(app.packageName)
+                    saveRecentApps()
+                    renderApps(search.text?.toString().orEmpty())
+                    true
+                }
+            }
+            item.addView(ImageView(this).apply {
+                setImageDrawable(app.icon)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = null
+            }, LinearLayout.LayoutParams(dp(30), dp(30)))
+            item.addView(label(app.label, 9f, foreground, false).apply {
+                maxLines = 1
+                maxWidth = dp(76)
+                gravity = Gravity.CENTER
+            })
+            recentContainer.addView(item, LinearLayout.LayoutParams(dp(82), dp(58)))
+        }
 
         val favoriteApps = apps.filter { it.packageName in favorites }
         favoriteApps.forEach { app ->
@@ -367,9 +419,20 @@ class MainActivity : ComponentActivity() {
         val intent = packageManager.getLaunchIntentForPackage(app.packageName) ?: return
         try {
             startActivity(intent)
+            recentPackages.remove(app.packageName)
+            recentPackages.add(0, app.packageName)
+            while (recentPackages.size > 8) recentPackages.removeAt(recentPackages.lastIndex)
+            saveRecentApps()
+            renderApps(search.text?.toString().orEmpty())
         } catch (_: Exception) {
             // A disabled or unavailable activity should not crash the home screen.
         }
+    }
+
+    private fun saveRecentApps() {
+        getSharedPreferences("launcher", MODE_PRIVATE).edit()
+            .putString("recent_apps", recentPackages.joinToString("\n"))
+            .apply()
     }
 
     private fun showThemePicker() {
