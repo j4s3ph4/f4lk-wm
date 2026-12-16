@@ -77,6 +77,13 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Back clears launcher search instead of closing the home screen")
+    override fun onBackPressed() {
+        if (::search.isInitialized && search.text.isNotEmpty()) {
+            search.text.clear()
+        }
+    }
+
     override fun onDestroy() {
         handler.removeCallbacks(clockTick)
         super.onDestroy()
@@ -211,14 +218,13 @@ class MainActivity : Activity() {
 
         val favoriteApps = apps.filter { it.packageName in favorites }
         favoriteApps.forEach { app ->
-            val item = TextView(this).apply {
-                text = app.label
-                textSize = 11f
-                setTextColor(foreground)
-                gravity = Gravity.CENTER
-                setPadding(dp(12), dp(8), dp(12), dp(8))
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(7), dp(12), dp(7))
                 setBackgroundColor(surface)
-                maxLines = 1
+                isClickable = true
+                isFocusable = true
                 contentDescription = "Launch ${app.label}. Long press to remove from favorites"
                 setOnClickListener { launch(app) }
                 setOnLongClickListener {
@@ -226,6 +232,16 @@ class MainActivity : Activity() {
                     true
                 }
             }
+            val icon = ImageView(this).apply {
+                setImageDrawable(app.icon)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = null
+            }
+            item.addView(icon, LinearLayout.LayoutParams(dp(28), dp(28)))
+            item.addView(label(app.label, 11f, foreground, true).apply {
+                setPadding(dp(7), 0, 0, 0)
+                maxLines = 1
+            })
             favoritesContainer.addView(item, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)
             ).apply { marginEnd = dp(8) })
