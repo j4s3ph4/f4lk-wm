@@ -100,7 +100,7 @@ F4LK_LOG=debug cargo run --features debug-logging -- --debug
 F4LK_LOG=f4lk_wm=trace cargo run --features debug-logging -- --debug
 ```
 
-Logs go to stderr and are designed to omit client content and secrets. The root executable remains a layout-engine demonstration; debug mode does not launch the compositor. See [debugging guide](docs/DEBUGGING.md).
+Logs go to stderr and are designed to omit client content and secrets. The root executable remains a portable layout-engine demonstration; debug mode does not launch the compositor. The separate Smithay backend is an experimental protocol scaffold, not a usable desktop. See [debugging guide](docs/DEBUGGING.md).
 
 ## Platform status
 
@@ -160,9 +160,9 @@ Feature checks are compile-time checks only. X11 runtime compatibility additiona
 - [x] Shared Wayland/X11 client identity model.
 - [x] Grayman theme tokens and design specification.
 - [x] Security/OPSEC baseline and opt-in diagnostic foundation.
-- [x] Smithay backend crate, Wayland socket, `wl_compositor`, and initial xdg-shell configure handling.
+- [x] Smithay backend crate, private Wayland socket setup, `wl_compositor`, and initial xdg-shell configure handling.
 - [x] GTK 3/4 compatibility target and test plan.
-- [ ] Complete xdg-shell lifecycle and safe socket/runtime-directory validation.
+- [x] Validate runtime directory ownership/permissions and apply a private socket umask.\n- [ ] Complete xdg-shell configure/ack, popup placement, and surface lifecycle.
 - [ ] Seat/input handling and focus transitions.
 - [ ] Output discovery, rendering, buffer import, and presentation.
 - [ ] Map native Wayland surfaces to shared core windows.
