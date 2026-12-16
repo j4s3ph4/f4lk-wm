@@ -60,7 +60,7 @@ The debug APK is signed with the temporary Android debug certificate and is for 
 - Uses AndroidX Core for window inset compatibility.
 - Android's package-visibility rules are handled with a launcher-intent query in the manifest.
 - The app does not request the ability to change system settings or replace the system status/navigation bars.
-- This is an early alpha. Test on the target device before setting it as the permanent default home app. Keep the manufacturer's launcher installed as a fallback.
+- This is an early alpha. The debug APK has been reported as successfully installed on a physical Android device; default-home selection, app launching, favorites persistence, rotation, and device-specific layout still need explicit runtime checks. Test before setting it as the permanent default home app, and keep the manufacturer's launcher installed as a fallback.
 
 ## Branding and license
 
