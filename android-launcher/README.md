@@ -23,14 +23,17 @@ Requirements: JDK 17, Android SDK Platform 35, Android Build Tools, and Gradle 8
 From this directory:
 
 ```sh
-gradle --no-daemon assembleDebug
+gradle --no-daemon assembleDebug assembleRelease
 ```
 
-The debug APK is written to:
+The APKs are written to:
 
 ```text
 app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/release/app-release-unsigned.apk
 ```
+
+The debug APK is automatically signed with Android's debug key and is intended for testing. The release variant is unsigned by default. Do not distribute it as an installable release until it has been signed with your own protected release key.
 
 Install with:
 
@@ -42,9 +45,9 @@ Then choose **f4lk launcher** in Android Settings → Apps → Default apps → 
 
 ## Build pipeline
 
-GitHub Actions builds a debug APK and uploads it as the `f4lk-launcher-debug` workflow artifact. Open the repository's Actions page, select the latest **Cross-platform Build** run for the `feat/android-launcher` branch, and download the artifact after the Android job succeeds.
+GitHub Actions builds both APK variants and uploads them as the `f4lk-launcher-apks` workflow artifact. Open the repository's Actions page, select the latest successful **Cross-platform Build** run for the `feat/android-launcher` branch, and download the artifact.
 
-The debug APK is for testing. It is not a signed production release.
+The debug APK is signed with the temporary Android debug certificate and is for testing only. The release APK is unsigned. A production/release-signed APK requires a private signing key stored outside the repository (for example, in protected CI secrets). Never commit keystores or passwords. Android updates must continue to use the same signing identity.
 
 ## Notes
 
