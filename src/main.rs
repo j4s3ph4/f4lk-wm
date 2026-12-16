@@ -20,15 +20,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     println!("\x1b[90m┌─ F4LK-WM // GRAYMAN ─────────────────┐\x1b[0m");
-    println!("\x1b[90m│\x1b[0m Hybrid Rust window manager core    \x1b[90m│\x1b[0m");
+    println!("\x1b[90m│\x1b[0m Portable window-management core    \x1b[90m│\x1b[0m");
     println!("\x1b[90m└────────────────────────────────────┘\x1b[0m");
 
-    let screen = Rect {
-        x: 0,
-        y: 0,
-        width: 1200,
-        height: 800,
-    };
+    let screen = Rect { x: 0, y: 0, width: 1200, height: 800 };
     let demo_windows = [1, 2, 3];
     let placements = arrange(&demo_windows, screen, Layout::MasterStack, 8);
 
@@ -44,6 +39,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         );
     }
 
-    println!("\nCore engine running. Wayland compositor backend is the next milestone.");
+    println!("\nPortable core demo complete. The separate Smithay backend remains experimental.");
+    println!("See the repository README for supported platforms and backend limitations.");
     Ok(())
 }
