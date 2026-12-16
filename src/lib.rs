@@ -9,8 +9,7 @@ pub mod debug;
 
 pub use layout::{Layout, Placement, Rect, arrange};
 pub use platform::{
-    ClientProtocol, ManagedWindow, PlatformBackend, WindowId, WindowManager, Workspace,
-    WorkspaceId,
+    ClientProtocol, ManagedWindow, PlatformBackend, WindowId, WindowManager, Workspace, WorkspaceId,
 };
 
 pub const NAME: &str = "f4lk-wm";
