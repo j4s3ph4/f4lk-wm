@@ -48,6 +48,9 @@ jobs:
       - name: Tests
         run: cargo test --all-targets
 
+      - name: Check opt-in debug diagnostics
+        run: cargo check --features debug-logging
+
       - name: Check Smithay Wayland feature
         if: runner.os == 'Linux'
         run: cargo check --features wayland-compositor
