@@ -141,6 +141,9 @@ cargo check --manifest-path backend/Cargo.toml
 cargo check --manifest-path backend/Cargo.toml --features xwayland
 cargo check --manifest-path backend/Cargo.toml --features nested-winit
 cargo check --manifest-path backend/Cargo.toml --features nested-x11
+cargo fmt --manifest-path backend/Cargo.toml -- --check
+cargo test --manifest-path backend/Cargo.toml
+cargo clippy --manifest-path backend/Cargo.toml --all-targets -- -D warnings
 ```
 
 The root crate also exposes optional Smithay development features:
