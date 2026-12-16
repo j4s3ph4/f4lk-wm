@@ -1,23 +1,23 @@
 # f4lk-wm
 
-**A lightweight, security-focused Rust desktop built on the Niri Wayland compositor.**
+**A lightweight, security-focused Rust desktop project built around the Niri Wayland compositor.**
 
-f4lk-wm is a downstream desktop project combining the proven [Niri](https://github.com/niri-wm/niri) compositor foundation with a restrained Grayman interface, practical X11 application compatibility, and privacy-first defaults. Its visual direction takes inspiration from the atmosphere of *Serial Experiments Lain* and the Wired.
+f4lk-wm combines the upstream [Niri](https://github.com/niri-wm/niri) compositor with a restrained Grayman graphite identity, XWayland application compatibility, and privacy-conscious defaults inspired by *Serial Experiments Lain* and the Wired.
 
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg)](https://github.com/j4s3ph4/f4lk-wm/actions)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-> **Development status: migration in progress.**
+> **Status: Niri migration foundation committed; integration and runtime validation in progress.**
 >
-> The current f4lk-wm repository has a portable Rust window-management core and an experimental Smithay backend. The Niri source has not yet been imported into this repository. This project is not yet a complete, installable desktop environment. Keep your existing desktop session until the Niri-based build has passed its runtime and security tests.
+> The repository now pins upstream Niri v26.04 as a Git submodule at `vendor/niri`. The submodule is fetched at an exact upstream commit and a build script verifies that pin. This does not yet make f4lk-wm a finished desktop: the Grayman configuration, downstream integration, Void session packaging, and runtime/security tests remain outstanding. Do not replace your working desktop session yet.
 
 ## Project goals
 
 - **Lightweight:** avoid unnecessary daemons, bundled applications, duplicate runtimes, and background services.
 - **Secure by default:** unprivileged operation, private local IPC, minimal exposed interfaces, and privacy-safe diagnostics.
-- **Wayland first:** use Niri for compositor protocol handling, windows, outputs, input, rendering, and session behavior.
-- **X11 compatibility:** support legacy X11 applications through XWayland rather than maintaining a second compositor.
-- **GTK compatibility:** prioritize native GTK 3/4 Wayland support and validate XWayland fallback where required.
+- **Wayland first:** use Niri for compositor protocols, windows, outputs, input, rendering, and session behavior.
+- **X11 compatibility:** use Niri's XWayland integration for legacy X11 applications.
+- **GTK compatibility:** prioritize native GTK 3/4 Wayland support and test XWayland fallback where required.
 - **Distinct identity:** Grayman graphite surfaces, muted steel accents, restrained typography, and clear focus states.
 - **Maintainable Rust:** keep downstream patches small, documented, tested, and aligned with upstream security fixes.
 
@@ -43,7 +43,27 @@ f4lk-wm is a downstream desktop project combining the proven [Niri](https://gith
     GTK / Qt / apps             X11 applications
 ```
 
-Niri owns compositor responsibilities. f4lk-wm adds the downstream desktop identity, configuration, packaging, and carefully selected extensions. The existing f4lk-wm layout engine will only be integrated where it adds value without duplicating Niri's window-management state or creating conflicting behavior.
+Niri owns compositor responsibilities. f4lk-wm adds the downstream desktop identity, configuration, packaging, and carefully selected extensions. The existing f4lk-wm layout engine will only be reused where it adds value without duplicating Niri's window-management state or creating conflicting behavior.
+
+## Pinned upstream
+
+| Item | Value |
+|---|---|
+| Upstream | [niri-wm/niri](https://github.com/niri-wm/niri) |
+| Release | v26.04 |
+| Commit | `8ed0da44d974c32c6877d2f4630c314da0717ecb` |
+| Local path | `vendor/niri` |
+| Integration | Git submodule |
+
+Fetch and build the pinned upstream source:
+
+```sh
+git submodule update --init --recursive
+git submodule status -- vendor/niri
+sh scripts/build-niri.sh
+```
+
+The script checks the exact upstream commit before building Niri with Cargo. Follow the [upstream build instructions](https://github.com/niri-wm/niri/blob/v26.04/README.md) for native development libraries and runtime requirements. The build script has not yet been executed in this environment.
 
 ## Security and privacy
 
@@ -79,52 +99,53 @@ No memory or performance figures are claimed until repeatable benchmarks exist.
 | Wayland applications | Native compositor support |
 | X11 applications | XWayland compatibility |
 | GTK 3 / GTK 4 | Native Wayland; XWayland fallback as needed |
-| Void Linux + XFCE | Development, nested testing, and session integration |
+| Void Linux + XFCE | Nested testing, then separate session integration |
 | Windows / macOS | Portable Rust libraries only; no native compositor promised |
 | Android / Termux | Core development/testing only; does not replace Android's system window manager |
 
-Actual compatibility depends on the imported Niri revision, system packages, drivers, portals, and application behavior. Each target must be tested before it is called supported.
+Actual compatibility depends on Niri, system packages, drivers, portals, and application behavior. Each target must be tested before it is called supported.
 
 ## Current implementation status
 
-Already present in this repository:
+Present:
 - Portable Rust layout and workspace/window-state foundations.
 - Master + Stack, Monocle, and Columns layout algorithms.
 - Grayman theme tokens and design documentation.
 - Security/OPSEC baseline and opt-in diagnostics.
 - Experimental Smithay backend scaffold.
-- Niri migration architecture and security plan.
+- Niri v26.04 pinned as a Git submodule.
+- Build script that verifies the pin and invokes the upstream Niri Cargo build.
+- Niri migration, licensing, and security plan.
 
-Not yet completed:
-- Importing and building a pinned Niri upstream revision in the downstream project.
-- Applying and testing f4lk-wm branding/configuration on that foundation.
-- GTK 3/4 and XWayland runtime test coverage.
-- Void Linux packaging, session entry, and rollback procedure.
-- Reproducible performance benchmarks and downstream security review.
+Outstanding:
+- Execute and verify the pinned Niri build on target distributions.
+- Apply Grayman theme/configuration defaults to Niri.
+- Decide which f4lk-wm core features should be ported rather than duplicating upstream behavior.
+- GTK 3/4 and XWayland runtime testing.
+- Void Linux session packaging, login entry, and rollback procedure.
+- Downstream security review and repeatable performance benchmarks.
 
-Do not treat the existing Smithay scaffold as a usable compositor or install this project over a working desktop.
+Do not treat the old Smithay scaffold as a usable compositor or install this project over a working desktop.
 
-## Development
+## Development: portable core
 
-The existing portable core can be checked with Rust stable and Cargo:
+The existing f4lk-wm core can be checked with Rust stable and Cargo:
 
 ```sh
-git clone https://github.com/j4s3ph4/f4lk-wm.git
-cd f4lk-wm
 cargo fmt --all -- --check
 cargo test --all-targets
 cargo clippy --all-targets -- -D warnings
 cargo build --release
 ```
 
-These commands validate the current core/demo only. They do not build the planned Niri-based desktop.
+These commands validate the portable core/demo only. They do not validate the Niri submodule or a complete desktop session.
 
 ## Upstream, licensing, and attribution
 
 - Niri upstream: https://github.com/niri-wm/niri
 - f4lk-wm repository: https://github.com/j4s3ph4/f4lk-wm
 
-The existing f4lk-wm code is licensed under GPL-3.0-only. Before importing Niri, pin and review the exact upstream revision, preserve all upstream copyright and license notices, comply with applicable source-distribution obligations, and audit the complete dependency license set. Do not imply that upstream Niri authors endorse this downstream project.
+The existing f4lk-wm code is GPL-3.0-only. Niri v26.04 is GPL-3.0-or-later. Preserve the upstream license and copyright notices and comply with applicable GPL obligations for combined or modified distributions. Do not imply endorsement by Niri's maintainers. Audit the complete dependency license set before packaging binaries.
 
 ## Documentation
 
