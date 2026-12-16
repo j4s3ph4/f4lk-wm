@@ -94,6 +94,6 @@ The following must pass before f4lk-wm can be called a usable desktop:
 
 ## Current status
 
-**Implemented:** Niri v26.04 is pinned as a submodule; the README describes the migration; a build script fetches the submodule, verifies the pin, and builds the upstream Niri Cargo manifest.
+**Implemented:** Niri v26.04 is pinned as a submodule; the build script verifies the pin; the Grayman KDL profile and a user-level installer are committed. The installer uses Niri's include support, preserves existing configuration, validates with `niri validate` when available, and creates a rollback backup. CI builds the pinned Niri binary and validates the profile.
 
-**Not yet implemented or verified:** Grayman theme/config integration into Niri, f4lk-wm-specific patches, Void package/session integration, GTK/XWayland runtime validation, security audit, performance benchmarks, and release packaging. The build script has been committed but has not been executed in this environment. Do not describe f4lk-wm as a completed or production-ready compositor yet.
+**Not yet verified:** the latest full CI workflow is still in progress; no complete green run is claimed. The desktop has not been runtime-tested on Void Linux hardware. GTK 3/4 and XWayland applications, portal behavior, login/session integration, security audit, performance benchmarks, and release packaging remain open. Do not describe f4lk-wm as a completed or production-ready compositor yet.
