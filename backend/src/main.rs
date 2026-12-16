@@ -10,7 +10,7 @@ use std::{
 };
 
 use smithay::{
-    delegate_compositor, delegate_xdg_shell,
+    delegate_compositor, delegate_seat, delegate_xdg_shell,
     reexports::{
         calloop::EventLoop,
         wayland_server::{
@@ -19,6 +19,7 @@ use smithay::{
             protocol::{wl_seat, wl_surface::WlSurface},
         },
     },
+    input::{Seat, SeatHandler, SeatState},
     utils::Serial,
     wayland::{
         compositor::{CompositorClientState, CompositorHandler, CompositorState},
@@ -95,6 +96,7 @@ fn validate_runtime_dir() -> Result<PathBuf, Box<dyn Error>> {
 
 struct BackendState {
     compositor_state: CompositorState,
+    seat_state: SeatState<Self>,
     xdg_shell_state: XdgShellState,
 }
 
@@ -154,7 +156,20 @@ impl XdgShellHandler for BackendState {
     }
 }
 
+impl SeatHandler for BackendState {
+    type KeyboardFocus = WlSurface;
+    type PointerFocus = WlSurface;
+    type TouchFocus = WlSurface;
+
+    fn seat_state(&mut self) -> &mut SeatState<Self> {
+        &mut self.seat_state
+    }
+
+    fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&WlSurface>) {}
+}
+
 delegate_compositor!(BackendState);
+delegate_seat!(BackendState);
 delegate_xdg_shell!(BackendState);
 
 #[derive(Default)]
@@ -182,6 +197,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let display_handle = display.handle();
     let mut state = BackendState {
         compositor_state: CompositorState::new::<BackendState>(&display_handle),
+        seat_state: SeatState::new(),
         xdg_shell_state: XdgShellState::new::<BackendState>(&display_handle),
     };
 
