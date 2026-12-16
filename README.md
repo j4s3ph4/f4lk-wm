@@ -1,189 +1,87 @@
 # f4lk-wm
 
-**Experimental Rust tiling window-management core and Linux Wayland compositor scaffold, with planned XWayland application compatibility.**
+**Experimental Rust window-management project moving toward a lightweight Niri-based Linux compositor.**
 
-f4lk-wm is a Rust project with a portable layout/window-state engine and a separate Linux backend based on [Smithay](https://github.com/Smithay). The design combines a restrained Grayman graphite interface, explicit privacy boundaries, and a hybrid Wayland/X11 application strategy.
+f4lk-wm combines a portable Rust layout/workspace core, a Grayman graphite interface, and privacy-conscious defaults inspired by *Serial Experiments Lain*.
 
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg)](https://github.com/j4s3ph4/f4lk-wm/actions)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-> **Status: experimental foundation, not a finished window manager.**
+> **Status: experimental; not a finished or installable desktop compositor.**
 >
-> The shared Rust core is implemented and tested. The Smithay backend now publishes an automatically selected Wayland socket, registers `wl_compositor` and `xdg_wm_base`, accepts clients, and dispatches/flushes protocol requests. It sends initial configure events for toplevels and popups, but does not yet map, position, focus, or render windows. Outputs, input, XWayland, and a desktop session remain unimplemented. Do not use it as a replacement for XFCE, Sway, or another working desktop.
+> The current branch contains the portable Rust core and an early Smithay backend scaffold. The backend does not yet provide a complete desktop session. The Niri migration is a planned foundation change; upstream Niri has not yet been imported into this repository. Do not replace your working XFCE/Sway session with this project.
 
-## Vision
+## Direction: use Niri as the compositor foundation
 
-- A predictable tiling engine with Master + Stack, Monocle, and Columns layouts.
-- A native Wayland compositor for Linux, built incrementally on Smithay.
-- X11 application compatibility through XWayland, sharing the same window/workspace policy.
-- A portable core that can be developed and tested across Linux, Windows, macOS, and Android/Termux.
-- Privacy-conscious defaults, opt-in diagnostics, and no default telemetry.
-- A minimal Grayman interface inspired by the atmosphere of *Serial Experiments Lain*.
+Rather than reimplementing Wayland window management, f4lk-wm will use [Niri](https://github.com/niri-wm/niri), a Rust/Smithay Wayland compositor, as its upstream foundation. Niri should own the difficult compositor responsibilities: Wayland protocols, surfaces, outputs, input, rendering, and XWayland integration.
 
-## Architecture
+f4lk-wm should focus on the downstream product experience:
+- Grayman/Wired visual identity and restrained defaults.
+- Lightweight configuration and optional extensions.
+- Privacy-preserving defaults and security documentation.
+- Void Linux session integration, packaging, and reversible installation.
+- Reuse of f4lk-wm layouts only where they integrate cleanly without duplicating Niri's compositor state or layout responsibilities.
 
-```text
- Wayland applications ───────┐
-                             v
-                       Smithay backend
-                             ^
- X11 applications -> XWayland
-                             |
-                             v
-                 Shared f4lk-wm core
-                 - workspaces / focus
-                 - layout / geometry
-                 - floating state
-                 - client protocol identity
-```
+This is a deliberate migration, not a claim that Niri has already been forked or integrated. See [Niri foundation and security profile](docs/NIRI-FOUNDATION.md) for licensing, architecture, hardening, and acceptance criteria.
 
-The intended Linux architecture is one Wayland compositor with XWayland compatibility. It is not two independent window managers merged together. Smithay's `backend_x11` is a nested development backend, not a standalone X11 root-window manager. A standalone X11 session would need a separate adapter (for example, based on x11rb).
+## Lightweight and security goals
 
-## What works today
+- Run as the logged-in unprivileged user; never require root, setuid, or ambient capabilities for normal use.
+- No telemetry, analytics, remote control, or network listener by default.
+- No hidden persistence, process hiding, or covert monitoring.
+- Keep IPC local and permission-restricted; keep debug logging opt-in and privacy-safe.
+- Avoid bundled background services and duplicate desktop runtimes.
+- Prefer event-driven behavior over polling.
+- Measure idle CPU and memory before making lightweight/performance claims.
+- Preserve upstream security fixes and document downstream patches.
 
-### Portable core
+These are design requirements, not guarantees against a compromised host, kernel, or malicious client.
 
+## Current repository status
+
+Implemented in the existing codebase:
+- Portable Rust layout and workspace/window state foundations.
 - Master + Stack, Monocle, and Columns layout algorithms.
-- Window registration/removal and focus tracking.
-- Workspace creation, removal, and window movement.
-- Per-workspace layout and gap settings.
-- Floating-window state and exclusion from tiling calculations.
-- Shared client model with Wayland/X11 protocol identity.
-- Platform-neutral geometry and placement results.
-- Grayman semantic color tokens.
-- Unit tests and cross-platform build checks.
-- Unsafe Rust forbidden in the root core; Clippy denies `unwrap` and `expect`.
+- Grayman theme tokens and design documentation.
+- Security/OPSEC baseline and opt-in diagnostics.
+- Experimental Smithay protocol scaffold.
 
-### Linux backend
+Still incomplete:
+- A usable compositor with complete surface mapping, outputs, input, rendering, and session lifecycle.
+- XWayland/XWM runtime integration.
+- GTK 3/4 runtime verification.
+- Void Linux packaging and nested-session validation.
+- The actual Niri upstream import/fork and downstream integration.
 
-The independent `backend/` crate is an **early Wayland protocol foundation**, not a usable desktop compositor. It publishes a Wayland socket, registers `wl_compositor` and `xdg_wm_base`, accepts clients, and sends initial configure events for toplevel and popup surfaces. Window mapping/positioning, seats/input, outputs, buffer rendering, surface-to-core mapping, and session lifecycle remain unimplemented.
+The existing Smithay backend is retained only as historical/experimental work during migration. The target is one Linux Wayland compositor with XWayland compatibility, not two independent window managers merged together.
 
-Backend-specific status and ordered implementation gates: [backend/README.md](backend/README.md).
+## Platform scope
 
-## GTK and X11 application compatibility
-
-GTK is an application toolkit; it does not need to be linked into the compositor. The target is:
-
-- GTK 3/4 native Wayland through GDK once the required Wayland protocols are implemented.
-- GTK 3/4 X11 through XWayland once its process and XWM lifecycle are implemented.
-
-Neither path is runtime-supported yet. Enabling a Cargo feature only enables dependency/backend code; it does not create a usable desktop. See [GTK compatibility](docs/GTK-COMPATIBILITY.md).
-
-## Grayman interface
-
-A low-noise graphite palette, muted steel accents, neutral typography, thin borders, and restrained state colors. Theme tokens and design guidance exist; renderer, panel, launcher, settings UI, and complete desktop shell remain future work.
-
-See [Grayman theme specification](docs/GRAYMAN-THEME.md).
-
-## Security and privacy baseline
-
-- Run as the logged-in unprivileged user; never root or setuid.
-- Validate runtime directory ownership and keep Wayland sockets private.
-- No default telemetry, remote reporting, or TCP control/debug listener.
-- Treat client metadata and protocol payloads as untrusted and bounded.
-- Do not log window titles, document paths, clipboard contents, keystrokes, credentials, or client buffers.
-- Keep screen capture, input monitoring, and remote control opt-in and visibly indicated.
-- No covert persistence, process hiding, or evasion.
-
-These are documented engineering requirements, not guarantees of anonymity or protection from a compromised host, kernel, or malicious client.
-
-See [SECURITY.md](SECURITY.md) and [OPSEC baseline](docs/OPSEC.md).
-
-## Diagnostics
-
-Opt-in structured diagnostics:
-
-```sh
-cargo check --features debug-logging
-cargo run --features debug-logging -- --debug
-F4LK_LOG=debug cargo run --features debug-logging -- --debug
-F4LK_LOG=f4lk_wm=trace cargo run --features debug-logging -- --debug
-```
-
-Logs go to stderr and are designed to omit client content and secrets. The root executable remains a portable layout-engine demonstration; debug mode does not launch the compositor. The separate Smithay backend is an experimental protocol scaffold, not a usable desktop. See [debugging guide](docs/DEBUGGING.md).
-
-## Platform status
-
-| Environment | Status |
+| Environment | Intended scope |
 |---|---|
-| Linux Wayland | Primary compositor target; backend scaffold only |
-| Linux X11 applications | Planned through XWayland; not runtime-ready |
-| Standalone X11 session | Not implemented; separate adapter required |
-| Windows | Portable core build/test target; no native WM backend |
-| macOS | Portable core build/test target; no native WM backend |
-| Android / Termux | Core development/testing only; cannot replace Android's system WM |
+| Linux x86-64 / ARM64 | Niri-based Wayland compositor |
+| X11 applications on Linux | XWayland compatibility |
+| GTK 3/4 | Native Wayland or XWayland, verified per application |
+| Windows / macOS | Portable libraries and tooling only, unless separate native backends are developed |
+| Android / Termux | Development and core testing only; cannot replace Android's system window manager |
 
-“Cross-platform” describes the shared core and development checks, not a single native compositor that manages every operating system.
+## Build and test current core
 
-## Build and test
-
-Requirements: Rust stable toolchain and Cargo.
+Requirements: Rust stable and Cargo.
 
 ```sh
 git clone https://github.com/j4s3ph4/f4lk-wm.git
 cd f4lk-wm
-
 cargo fmt --all -- --check
 cargo test --all-targets
 cargo clippy --all-targets -- -D warnings
-cargo check --features debug-logging
 cargo build --release
 ```
 
-These commands build and test the portable core/demo. They do not install or start a desktop session.
+These commands validate the current portable core/demo. They do not build or install a complete Niri-based desktop.
 
-## Linux backend checks
+## Licensing
 
-From the repository root:
+The existing f4lk-wm code is GPL-3.0-only. Any Niri-derived distribution must preserve Niri's applicable license, copyright notices, source availability obligations, and attribution. Review the exact upstream revision and all dependency licenses before publishing a combined fork.
 
-```sh
-cargo check --manifest-path backend/Cargo.toml
-cargo check --manifest-path backend/Cargo.toml --features xwayland
-cargo check --manifest-path backend/Cargo.toml --features nested-winit
-cargo check --manifest-path backend/Cargo.toml --features nested-x11
-cargo fmt --manifest-path backend/Cargo.toml -- --check
-cargo test --manifest-path backend/Cargo.toml
-cargo clippy --manifest-path backend/Cargo.toml --all-targets -- -D warnings
-```
-
-The root crate also exposes optional Smithay development features:
-
-```sh
-cargo check --features wayland-compositor
-cargo check --features xwayland
-cargo check --features nested-compositor
-cargo check --features nested-x11
-```
-
-Feature checks are compile-time checks only. X11 runtime compatibility additionally requires an installed XWayland executable and a complete compositor-side XWM lifecycle.
-
-## Roadmap
-
-- [x] Portable layout and window/workspace state engine.
-- [x] Shared Wayland/X11 client identity model.
-- [x] Grayman theme tokens and design specification.
-- [x] Security/OPSEC baseline and opt-in diagnostic foundation.
-- [x] Smithay backend crate, private Wayland socket setup, `wl_compositor`, and initial xdg-shell configure handling.
-- [x] GTK 3/4 compatibility target and test plan.
-- [x] Validate runtime directory ownership/permissions and apply a private socket umask.
-- [ ] Complete xdg-shell configure/ack, popup placement, and surface lifecycle.
-- [ ] Seat/input handling and focus transitions.
-- [ ] Output discovery, rendering, buffer import, and presentation.
-- [ ] Map native Wayland surfaces to shared core windows.
-- [ ] XWayland process startup and XWM lifecycle.
-- [ ] Nested runtime integration tests with GTK 3/4 clients.
-- [ ] Production DRM/udev session, desktop shell, packaging, signed artifacts, and release validation.
-
-## Documentation
-
-- [Backend implementation status](backend/README.md)
-- [Hybrid architecture](docs/HYBRID-DESIGN.md)
-- [GTK compatibility](docs/GTK-COMPATIBILITY.md)
-- [Grayman theme](docs/GRAYMAN-THEME.md)
-- [Debugging](docs/DEBUGGING.md)
-- [OPSEC baseline](docs/OPSEC.md)
-- [Security policy](SECURITY.md)
-
-## License
-
-GNU General Public License v3.0 only. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE), [SECURITY.md](SECURITY.md), [OPSEC baseline](docs/OPSEC.md), and [Niri foundation plan](docs/NIRI-FOUNDATION.md).
