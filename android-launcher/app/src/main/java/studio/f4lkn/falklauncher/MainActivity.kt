@@ -192,7 +192,7 @@ class MainActivity : ComponentActivity() {
             wallpaperPicker.launch(arrayOf("image/*"))
         }.apply {
             setOnLongClickListener {
-                clearWallpaper()
+                resetWallpaper()
                 true
             }
             contentDescription = "Choose wallpaper. Long press to reset wallpaper"
@@ -452,7 +452,7 @@ class MainActivity : ComponentActivity() {
             .show()
     }
 
-    private fun clearWallpaper() {
+    private fun resetWallpaper() {
         wallpaperUri = null
         getSharedPreferences("launcher", MODE_PRIVATE).edit()
             .remove("wallpaper_uri")
