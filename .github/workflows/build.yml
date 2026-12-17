@@ -11,6 +11,43 @@ permissions:
   contents: read
 
 jobs:
+  android-launcher:
+    name: Android launcher debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          fi
+          test -x "$sdkmanager"
+          (yes || true) | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build launcher APKs
+        working-directory: android-launcher
+        run: gradle --no-daemon assembleDebug assembleRelease
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: f4lk-launcher-apks
+          path: |
+            android-launcher/app/build/outputs/apk/debug/app-debug.apk
+            android-launcher/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
   test:
     name: ${{ matrix.os }}
     strategy:
@@ -21,97 +58,72 @@ jobs:
           - ubuntu-24.04-arm
           - macos-latest
           - windows-latest
-
     runs-on: ${{ matrix.os }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install Linux development libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libegl1-mesa-dev libgbm-dev libdrm-dev libudev-dev pkg-config
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-
       - name: Format check
         if: matrix.os == 'ubuntu-latest'
         run: cargo fmt --all -- --check
-
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
-
       - name: Tests
         run: cargo test --all-targets
-
       - name: Check opt-in debug diagnostics
         run: cargo check --features debug-logging
-
       - name: Check Smithay Wayland feature
         if: runner.os == 'Linux'
         run: cargo check --features wayland-compositor
-
       - name: Check XWayland compatibility feature
         if: runner.os == 'Linux'
         run: cargo check --features xwayland
-
       - name: Check nested Smithay backend
         if: runner.os == 'Linux'
         run: cargo check --features nested-compositor
-
       - name: Check nested X11 development backend
         if: runner.os == 'Linux'
         run: cargo check --features nested-x11
-
       - name: Format standalone Wayland backend crate
         if: runner.os == 'Linux'
         run: cargo fmt --manifest-path backend/Cargo.toml -- --check
-
       - name: Test standalone Wayland backend crate
         if: runner.os == 'Linux'
         run: cargo test --manifest-path backend/Cargo.toml
-
       - name: Clippy standalone Wayland backend crate
         if: runner.os == 'Linux'
         run: cargo clippy --manifest-path backend/Cargo.toml --all-targets -- -D warnings
-
       - name: Check standalone Wayland backend crate
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml
-
       - name: Check backend XWayland feature
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml --features xwayland
-
       - name: Check backend nested Winit feature
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml --features nested-winit
-
       - name: Check backend nested X11 feature
         if: runner.os == 'Linux'
         run: cargo check --manifest-path backend/Cargo.toml --features nested-x11
-
       - name: Debug build
         run: cargo build
-
       - name: Debug build with opt-in diagnostics
         run: cargo build --features debug-logging
-
       - name: Release build
         run: cargo build --release
-
       - name: Release build with opt-in diagnostics
         run: cargo build --release --features debug-logging
-
       - name: Debug build standalone Wayland backend
         if: runner.os == 'Linux'
         run: cargo build --manifest-path backend/Cargo.toml
-
       - name: Release build standalone Wayland backend
         if: runner.os == 'Linux'
         run: cargo build --manifest-path backend/Cargo.toml --release
@@ -124,7 +136,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-
       - name: Install Niri native build dependencies
         run: |
           sudo apt-get update
@@ -134,19 +145,14 @@ jobs:
             libudev-dev libdrm-dev libgbm-dev libegl-dev \
             libdisplay-info-dev libpango1.0-dev libcairo2-dev \
             libpipewire-0.3-dev libsystemd-dev
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-
       - name: Verify pinned Niri commit
         run: test "$(git -C vendor/niri rev-parse HEAD)" = "8ed0da44d974c32c6877d2f4630c314da0717ecb"
-
       - name: Build pinned Niri
         run: sh scripts/build-niri.sh
-
       - name: Verify Niri binary
         run: ./vendor/niri/target/release/niri --version
-
       - name: Validate Grayman KDL profile
         shell: bash
         run: |
@@ -154,6 +160,5 @@ jobs:
           trap 'rm -f "$config"' EXIT
           printf 'include "%s/config/niri/grayman-layout.kdl"\n' "$GITHUB_WORKSPACE" > "$config"
           NIRI_CONFIG="$config" ./vendor/niri/target/release/niri validate
-
       - name: Check installer shell syntax
         run: sh -n scripts/build-niri.sh && sh -n scripts/install-grayman-config.sh
