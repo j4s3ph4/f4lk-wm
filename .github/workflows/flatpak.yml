@@ -29,6 +29,9 @@ jobs:
         run: |
           flatpak-builder --user --disable-rofiles-fuse --force-clean --repo=flatpak-repo flatpak-build flatpak/io.github.j4s3ph4.F4lkWm.json
           flatpak build-bundle flatpak-repo f4lk-wm-linux-${{ matrix.arch }}.flatpak io.github.j4s3ph4.F4lkWm
+          flatpak install --user --assumeyes --bundle f4lk-wm-linux-${{ matrix.arch }}.flatpak
+          flatpak run --user io.github.j4s3ph4.F4lkWm --version
+          flatpak uninstall --user --assumeyes io.github.j4s3ph4.F4lkWm
           sha256sum f4lk-wm-linux-${{ matrix.arch }}.flatpak > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
