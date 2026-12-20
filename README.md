@@ -20,6 +20,53 @@ Early alpha, not a production release. The cross-platform build, Android APK bui
 
 The experimental Smithay backend is a scaffold, not a usable compositor. Niri handles compositor duties.
 
+## Installation and packaged builds
+
+The [alpha packaging workflow](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/package-alpha.yml) produces downloadable Actions artifacts on this branch. Select a successful run, then download the artifact for your platform. These are CI test packages, not a signed public release. GitHub may require sign-in.
+
+| Artifact | Contents |
+|---|---|
+| f4lk-wm-core-linux-x86_64 / linux-arm64 | Linux Rust core CLI, not a complete Niri session |
+| f4lk-wm-core-windows-x86_64 | Windows Rust core CLI |
+| f4lk-wm-core-macos-native | Rust core for the runner's native macOS architecture |
+| f4lk-launcher-universal | Android debug APK and unsigned release APK, plus SHA256SUMS |
+
+### Void Linux (XFCE-safe)
+
+Clone the Android launcher branch with its pinned Niri submodule:
+
+```sh
+git clone --branch feat/android-launcher --recurse-submodules https://github.com/j4s3ph4/f4lk-wm.git
+cd f4lk-wm
+cargo test --locked --all-targets
+cargo build --locked --release
+sh scripts/build-niri.sh
+```
+
+Install the native dependencies listed in [Void Linux testing](docs/VOID-LINUX.md) first. The Linux CI core archives are not Void-native Niri packages; build Niri on Void for compatible system libraries. Keep XFCE and your existing login session. Review and run `sh scripts/install-grayman-config.sh` only after backing up your Niri configuration. See the Void guide for validation and rollback.
+
+### Android ARM64 and x86_64
+
+Extract the `f4lk-launcher-universal` artifact, then extract its APKs if necessary. The same architecture-neutral APK supports both targets (Android 8/API 26 or later). Install the debug APK for testing only:
+
+```sh
+adb install -r f4lk-launcher-universal-debug.apk
+```
+
+Alternatively open the debug APK on the device and allow installation from that source when prompted. Select it under Settings → Apps → Default apps → Home app. To roll back, select the original launcher. The release APK is unsigned and cannot be installed until signed with an owner-controlled release key. Never distribute a debug build as a production release.
+
+### Windows and macOS
+
+Extract the matching core archive and run the included `f4lk-wm` (or `f4lk-wm.exe`) from a terminal. These packages contain only the portable Rust core, not a native window manager. macOS builds are native to the CI runner; verify the architecture before use. No Windows or macOS compositor installer is provided.
+
+### Release checklist
+
+- Require successful CI and package workflow runs for the same commit.
+- Test Void session and rollback, and Android HOME, navigation, themes and wallpaper on ARM64 and x86_64.
+- Sign Android release APKs with the same protected production key; verify the signature and version before distribution.
+- Include source, upstream license notices and checksums for distributed binaries.
+- Publish only after owner approval. CI artifacts are temporary and are not a public release.
+
 ## Download and test Android
 
 1. Open the [successful build](https://github.com/j4s3ph4/f4lk-wm/actions/runs/50000198991).
