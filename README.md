@@ -22,13 +22,13 @@ The experimental Smithay backend is a scaffold, not a usable compositor. Niri ha
 
 ## Linux Flatpak (experimental)
 
-The [Flatpak workflow](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/flatpak.yml) builds an x86_64 bundle of the portable Rust core. This is a terminal demo, not the Niri compositor or a replacement desktop session. The bundle does not install a login session or modify XFCE. ARM64 Flatpak builds are not yet provided.
+The [Flatpak workflow](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/flatpak.yml) builds native x86_64 and ARM64 bundles of the portable Rust core. This is a terminal demo, not the Niri compositor or a replacement desktop session. The bundle does not install a login session or modify XFCE. ARM64 builds use a native GitHub runner.
 
-After a successful workflow run, download and extract the `f4lk-wm-flatpak-linux-x86_64` artifact. From the extracted directory:
+After a successful workflow run, download and extract the `f4lk-wm-flatpak-linux-x86_64` or `f4lk-wm-flatpak-linux-aarch64` artifact matching `uname -m`. From the extracted directory:
 
 ```sh
 sha256sum -c SHA256SUMS
-flatpak install --user ./f4lk-wm-linux-x86_64.flatpak
+flatpak install --user ./f4lk-wm-linux-$(uname -m).flatpak
 flatpak run io.github.j4s3ph4.F4lkWm
 ```
 
