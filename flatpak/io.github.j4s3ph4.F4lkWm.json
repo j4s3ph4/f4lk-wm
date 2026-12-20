@@ -14,6 +14,8 @@
         "CARGO_PKG_VERSION=0.2.0 rustc --edition=2024 --crate-name f4lk_wm --crate-type=rlib src/lib.rs -o libf4lk_wm.rlib",
         "CARGO_PKG_VERSION=0.2.0 rustc --edition=2024 src/main.rs --extern f4lk_wm=libf4lk_wm.rlib -o f4lk-wm",
         "install -Dm755 f4lk-wm /app/bin/f4lk-wm",
+        "install -Dm644 flatpak/io.github.j4s3ph4.F4lkWm.desktop /app/share/applications/io.github.j4s3ph4.F4lkWm.desktop",
+        "install -Dm644 flatpak/io.github.j4s3ph4.F4lkWm.svg /app/share/icons/hicolor/scalable/apps/io.github.j4s3ph4.F4lkWm.svg",
         "install -Dm644 LICENSE /app/share/licenses/f4lk-wm/LICENSE"
       ],
       "sources": [{"type": "dir", "path": ".."}]
