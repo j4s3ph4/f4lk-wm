@@ -38,7 +38,7 @@ Install the Freedesktop 24.08 runtime from Flathub if prompted. To remove the ap
 flatpak uninstall --user io.github.j4s3ph4.F4lkWm
 ```
 
-The manifest and workflow are new and have not yet been verified by a successful CI run. Do not treat the bundle as a production release.
+The initial x86_64 and ARM64 bundle build passed. The updated desktop-entry integration and install smoke test still require a fresh successful run. Treat these as experimental CI artifacts, not a production release.
 
 ## Installation and packaged builds
 
@@ -58,8 +58,8 @@ Clone the Android launcher branch with its pinned Niri submodule:
 ```sh
 git clone --branch feat/android-launcher --recurse-submodules https://github.com/j4s3ph4/f4lk-wm.git
 cd f4lk-wm
-cargo test --locked --all-targets
-cargo build --locked --release
+cargo test --all-targets
+cargo build --release
 sh scripts/build-niri.sh
 ```
 
