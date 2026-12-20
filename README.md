@@ -20,6 +20,26 @@ Early alpha, not a production release. The cross-platform build, Android APK bui
 
 The experimental Smithay backend is a scaffold, not a usable compositor. Niri handles compositor duties.
 
+## Linux Flatpak (experimental)
+
+The [Flatpak workflow](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/flatpak.yml) builds an x86_64 bundle of the portable Rust core. This is a terminal demo, not the Niri compositor or a replacement desktop session. The bundle does not install a login session or modify XFCE. ARM64 Flatpak builds are not yet provided.
+
+After a successful workflow run, download and extract the `f4lk-wm-flatpak-linux-x86_64` artifact. From the extracted directory:
+
+```sh
+sha256sum -c SHA256SUMS
+flatpak install --user ./f4lk-wm-linux-x86_64.flatpak
+flatpak run io.github.j4s3ph4.F4lkWm
+```
+
+Install the Freedesktop 24.08 runtime from Flathub if prompted. To remove the app:
+
+```sh
+flatpak uninstall --user io.github.j4s3ph4.F4lkWm
+```
+
+The manifest and workflow are new and have not yet been verified by a successful CI run. Do not treat the bundle as a production release.
+
 ## Installation and packaged builds
 
 The [alpha packaging workflow](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/package-alpha.yml) produces downloadable Actions artifacts on this branch. Select a successful run, then download the artifact for your platform. These are CI test packages, not a signed public release. GitHub may require sign-in.
