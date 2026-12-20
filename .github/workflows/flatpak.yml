@@ -1,0 +1,31 @@
+name: Package Linux Flatpak
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/android-launcher]
+    paths: ['src/**', 'Cargo.toml', 'flatpak/**', '.github/workflows/flatpak.yml']
+permissions:
+  contents: read
+jobs:
+  flatpak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flatpak tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08 org.freedesktop.Sdk.Extension.rust-stable//24.08
+      - name: Build and bundle
+        run: |
+          flatpak-builder --user --disable-rofiles-fuse --force-clean --repo=flatpak-repo flatpak-build flatpak/io.github.j4s3ph4.F4lkWm.json
+          flatpak build-bundle flatpak-repo f4lk-wm-linux-x86_64.flatpak io.github.j4s3ph4.F4lkWm
+          sha256sum f4lk-wm-linux-x86_64.flatpak > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f4lk-wm-flatpak-linux-x86_64
+          path: |
+            f4lk-wm-linux-x86_64.flatpak
+            SHA256SUMS
+          if-no-files-found: error
