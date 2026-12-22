@@ -1,0 +1,38 @@
+name: CodeQL Security Analysis
+on:
+  push:
+    branches: [main, "feat/**", "rebuild/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+  packages: read
+jobs:
+  analyze:
+    name: Analyze ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [rust, java-kotlin]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - name: Build Rust project
+        if: matrix.language == 'rust'
+        run: cargo build --workspace --all-targets
+      - name: Build Android project
+        if: matrix.language == 'java-kotlin'
+        working-directory: android-launcher
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
