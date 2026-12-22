@@ -4,6 +4,17 @@
 
 A lightweight Rust tiling desktop project built around Niri, with a native Kotlin Android launcher and a graphite-and-cyan Grayman theme inspired by *Serial Experiments Lain*.
 
+
+## Repository security
+
+- [Security policy and private vulnerability reporting](SECURITY.md)
+- [Dependabot](.github/dependabot.yml) checks Cargo, Gradle and GitHub Actions dependencies weekly.
+- [CodeQL workflow](.github/workflows/codeql.yml) scans Rust and Kotlin code on pushes, pull requests and a weekly schedule.
+- [CODEOWNERS](.github/CODEOWNERS) and a pull-request checklist are included.
+
+Branch protection is configured separately in GitHub repository settings. Until the `main` branch rules are enabled, direct pushes and force-pushes may still be possible. See the repository Settings → Rules → Rulesets (or Branches) and protect `main` with pull requests, required CI checks, conversation resolution, and disabled force-push/deletion.
+
+
 ## Project status
 
 Development is on [feat/android-launcher](https://github.com/j4s3ph4/f4lk-wm/tree/feat/android-launcher). The current alpha target is **v0.2.0-alpha.1**. The implementation is in [draft PR #3](https://github.com/j4s3ph4/f4lk-wm/pull/3), based on [Niri foundation PR #2](https://github.com/j4s3ph4/f4lk-wm/pull/2). This main-branch README is a landing page; it does not mean the implementation has been merged.
