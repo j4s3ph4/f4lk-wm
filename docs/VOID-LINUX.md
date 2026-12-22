@@ -26,7 +26,7 @@ Niri's build also depends on system graphics/input libraries and the selected fe
 ## 2. Clone and build f4lk-wm
 
 ```sh
-git clone --branch feat/niri-foundation --recurse-submodules https://github.com/j4s3ph4/f4lk-wm.git
+git clone --branch feat/android-launcher --recurse-submodules https://github.com/j4s3ph4/f4lk-wm.git
 cd f4lk-wm
 git submodule status -- vendor/niri
 sh scripts/build-niri.sh

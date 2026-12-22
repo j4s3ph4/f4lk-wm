@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=f4lk-wm Core
+GenericName=Window Management Core Demo
+Comment=Run the portable f4lk-wm layout engine demonstration
+Exec=f4lk-wm
+Icon=io.github.j4s3ph4.F4lkWm
+Terminal=true
+Categories=Utility;System;
+StartupNotify=false
