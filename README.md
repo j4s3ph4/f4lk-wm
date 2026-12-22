@@ -7,6 +7,17 @@ Created by **f4lkN Studios**. A graphite-and-cyan Grayman interface inspired by 
 [![Build](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml/badge.svg?branch=feat%2Fandroid-launcher)](https://github.com/j4s3ph4/f4lk-wm/actions/workflows/build.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
+
+## Repository security
+
+- [Security policy and private vulnerability reporting](SECURITY.md)
+- [Dependabot](.github/dependabot.yml) checks Cargo, Gradle and GitHub Actions dependencies weekly.
+- [CodeQL workflow](.github/workflows/codeql.yml) scans Rust and Kotlin code on pushes, pull requests and a weekly schedule.
+- [CODEOWNERS](.github/CODEOWNERS) and a pull-request checklist are included.
+
+Branch protection is configured separately in GitHub repository settings. Until the `main` branch rules are enabled, direct pushes and force-pushes may still be possible. See the repository Settings → Rules → Rulesets (or Branches) and protect `main` with pull requests, required CI checks, conversation resolution, and disabled force-push/deletion.
+
+
 ## Status — v0.2.0-alpha.1
 
 Early alpha, not a production release. The cross-platform build, Android APK build and pinned Niri build passed in [CI](https://github.com/j4s3ph4/f4lk-wm/actions/runs/50000198991). A successful build is not a hardware compatibility certification.
