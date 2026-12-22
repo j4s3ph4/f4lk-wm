@@ -28,11 +28,20 @@ jobs:
       - name: Build Rust project
         if: matrix.language == 'rust'
         run: cargo build --workspace --all-targets
+      - name: Set up JDK 17
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        if: matrix.language == 'java-kotlin'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Build Android project
         if: matrix.language == 'java-kotlin'
         working-directory: android-launcher
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3
